@@ -4,14 +4,11 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview",
-    "seo:static": "node scripts/prerender.mjs",
-    "seo:test": "node --test scripts/prerender.test.mjs scripts/seo-core.test.mjs scripts/seo-workspace.test.mjs",
+    "build": "vite build --config vite.admin.config.ts && npm install --prefix next-storefront --include=dev --no-audit --no-fund && node scripts/copy-admin.mjs && npm run build --prefix next-storefront",
+    "seo:test": "node --test scripts/seo-core.test.mjs scripts/seo-workspace.test.mjs",
     "catalogue:test": "node --test scripts/catalogue-csv.test.mjs scripts/catalogue-fields.test.mjs",
     "editorial:test": "node --test scripts/editorial.test.mjs",
-    "build:static": "npm run build && npm run seo:static"
+    "start": "cd next-storefront && npx next start -H 0.0.0.0 -p ${PORT:-80}"
   },
   "dependencies": {
     "@hugeicons/core-free-icons": "^4.4.0",
