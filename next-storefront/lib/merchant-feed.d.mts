@@ -5,6 +5,8 @@ export function esc(value:unknown):string;
 export function plainText(markdown:string):string;
 export function productFacts(markdown:string):string;
 export function clip(text:string,max:number):string;
+export function fixedShipping(p:Pick<StoreProduct,'category'>):boolean;
+export function sharedPhotoSlugs(products:FeedProduct[]):Set<string>;
 export function money(amount:number):string;
 export const FEED_EXCLUDED_BRANDS:ReadonlySet<string>;
 export function feedSkipReason(p:FeedProduct):string|null;

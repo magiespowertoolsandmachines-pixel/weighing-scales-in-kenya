@@ -10,7 +10,7 @@ export async function register(){
     const pages=new Set(['/']);for(const m of maps)for(const p of paths(await get(m)))pages.add(p);
     const photos=new Set<string>();const queue=[...pages];
     // Two at a time keeps the server free for real visitors.
-    await Promise.all([0,1].map(async()=>{for(let p=queue.shift();p;p=queue.shift())for(const m of (await get(p)).matchAll(/\/photos\/card-v1\/[^\s"',\\]+\.webp/g))photos.add(m[0])}));
+    await Promise.all([0,1].map(async()=>{for(let p=queue.shift();p;p=queue.shift())for(const m of (await get(p)).matchAll(/\/photos\/card-v2\/[^\s"',\\]+\.webp/g))photos.add(m[0])}));
     for(const p of photos)await get(p);
     console.log('[warm-up] '+pages.size+' pages and '+photos.size+' photos ready');
   },2500).unref?.();

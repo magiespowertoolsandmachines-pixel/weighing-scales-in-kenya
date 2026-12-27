@@ -119,6 +119,16 @@ export function feedSkipReason(p){
 // Google needs one price for the country and must never show less than the customer pays, so the
 // feed states the lowest paid delivery fee (owner-confirmed, December 2026).
 export const SHIPPING={country:'KE',service:'Bolt, Uber or G4S courier',price:1000};
+// Platform and floor scales cost more to send than the lowest fee. Google does not allow a feed fee below what the customer
+// pays, so these leave the fee out until the shop confirms one; the delivery setting in Merchant Center covers them.
+const HEAVY=new Set(['platform-scales','floor-scales']);
+export const fixedShipping=p=>!HEAVY.has(p.category?.slug);
+/** Short facts for Google, two or more, taken from the key features. */
+function highlights(p){const h=(p.features||[]).map(f=>String(f).trim()).filter(f=>f&&f.length<=150&&!SHOP_TEXT.test(f)).slice(0,6);return h.length>1?h:[]}
+// Google rejects one photo shared by different products. The product the photo really shows goes first; the others join the
+// feed by themselves as soon as they get their own photo in the admin.
+const PHOTO_OF={'/catalogue/hannson-dial-scale.webp':'hannson-200kg-dial-hanging-scale'};
+export function sharedPhotoSlugs(products){const by=new Map();for(const p of products)if(p.image)by.set(p.image,[...(by.get(p.image)||[]),p]);const out=new Set();for(const [img,list] of by){if(list.length<2)continue;const keep=list.find(p=>p.slug===PHOTO_OF[img])??[...list].sort((a,b)=>a.price-b.price)[0];for(const p of list)if(p!==keep)out.add(p.slug)}return out}
 export function feedItem(p,{site,categories=[]}){
   const link=site+'/product/'+p.slug+'/';
   const title=clip(p.name,150);
@@ -144,16 +154,18 @@ export function feedItem(p,{site,categories=[]}){
     // No identifier_exists: missing GTIN/MPN here means the shop does not hold them, not that the
     // manufacturer never assigned any, so the attribute is left out (owner instruction, Dec 2026).
     ...(type?[['g:product_type',clip(type,750)]]:[]),
+    ...highlights(p).map(h=>['g:product_highlight',h]),
     ...(p.bestSeller?[['g:custom_label_0','bestseller']]:[]),
     ...(p.salePrice?[['g:custom_label_1','on sale']]:[]),
     ...(p.newArrival?[['g:custom_label_2','new arrival']]:[]),
   ];
-  const shipping=`  <g:shipping>\n    <g:country>${SHIPPING.country}</g:country>\n    <g:service>${esc(SHIPPING.service)}</g:service>\n    <g:price>${money(SHIPPING.price)}</g:price>\n  </g:shipping>`;
-  return '<item>\n'+tags.map(([k,v])=>`  <${k}>${esc(v)}</${k}>`).join('\n')+'\n'+shipping+'\n</item>';
+  const details=(p.specs||[]).filter(([k,v])=>!/^(brand|model|sku|gtin|mpn)$/i.test(k)&&!/as shown|^n\/?a$/i.test(v)).slice(0,20).map(([k,v])=>`  <g:product_detail>\n    <g:attribute_name>${esc(clip(k,140))}</g:attribute_name>\n    <g:attribute_value>${esc(clip(v,1000))}</g:attribute_value>\n  </g:product_detail>`).join('\n');
+  const shipping=!fixedShipping(p)?'':`\n  <g:shipping>\n    <g:country>${SHIPPING.country}</g:country>\n    <g:service>${esc(SHIPPING.service)}</g:service>\n    <g:price>${money(SHIPPING.price)}</g:price>\n  </g:shipping>`;
+  return '<item>\n'+tags.map(([k,v])=>`  <${k}>${esc(v)}</${k}>`).join('\n')+(details?'\n'+details:'')+shipping+'\n</item>';
 }
 
 export function buildMerchantFeed(products,{site,title,categories=[]}){
-  const included=products.filter(p=>!feedSkipReason(p));
+  const shared=sharedPhotoSlugs(products.filter(p=>!feedSkipReason(p)));const included=products.filter(p=>!feedSkipReason(p)&&!shared.has(p.slug));
   const items=included.map(p=>feedItem(p,{site,categories}));
   const xml='<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">\n<channel>\n'
     +`<title>${esc(title)}</title>\n<link>${esc(site+'/')}</link>\n<description>${esc(title+' product feed for Google Merchant Center')}</description>\n`

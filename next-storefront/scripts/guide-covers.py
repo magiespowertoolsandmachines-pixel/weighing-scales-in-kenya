@@ -30,4 +30,7 @@ for slug,(t,names) in C.items():
         x=50+cell*i+(cell-im.width)//2;y=620-im.height
         sh=Image.new('L',(W,H),0);ImageDraw.Draw(sh).ellipse((x+im.width*.06,600,x+im.width*.94,640),fill=95);bg.paste((20,60,64),mask=sh.filter(ImageFilter.GaussianBlur(14)))
         layer=Image.new('RGB',(W,H),'white');layer.paste(im,(x,y));bg=ImageChops.multiply(bg,layer)
+    # Our logo, faded, low in the corner so it never hides a scale.
+    wm=Image.open(R+'/brand/watermark.png').convert('RGBA').getchannel('A');lw=230;wm=wm.resize((lw,round(wm.height*lw/wm.width)),Image.LANCZOS);x,y=W-lw-28,24
+    sh=Image.new('L',(W,H),0);sh.paste(wm.point(lambda v:v*0.5),(x,y));bg.paste((15,35,40),mask=sh.filter(ImageFilter.GaussianBlur(4)));m=Image.new('L',(W,H),0);m.paste(wm.point(lambda v:v*0.75),(x,y));bg.paste((255,255,255),mask=m)
     bg.save(f'{R}/guides/{slug}.webp',quality=82,method=6)
