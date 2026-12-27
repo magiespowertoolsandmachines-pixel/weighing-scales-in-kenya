@@ -1,0 +1,30 @@
+import Link from 'next/link';import Image from 'next/image';import {AccountMenu} from './AccountMenu';import {CartButton} from './Cart';import {MobileMenu,MegaCloser,MenuOpenButton} from './MobileMenu';import {SearchBox,SearchFocus,MobileCart} from './SearchBox';import {HeaderLists,WishCount} from './SavedLists';import {QuickView} from './QuickView';
+import {categoryTree,loadCategories,loadProducts,productsInCategory,storeContact,whatsappLink} from '../lib/store.mjs';import {StoreIcon,categoryIcon} from './StoreIcon';import {brandedPhoto} from '../lib/photo.mjs';import {capacitiesOf,forIndustry,INDUSTRIES,lite} from '../lib/scales';
+// Every menu panel is plain server-rendered links, so Google can crawl the whole shop from any page.
+export async function StoreHeader(){
+  const [cats,products]=await Promise.all([loadCategories(),loadProducts()]);const items=products.map(lite);
+  const tree=categoryTree(cats).map(c=>{const rows=productsInCategory(products,cats,c.slug);return {...c,n:rows.length,image:rows.find(p=>p.image)?.image??null}}).filter(c=>c.n).sort((a,b)=>b.n-a.n);
+  const caps=capacitiesOf(items);const inds=INDUSTRIES.filter(i=>forIndustry(items,i).length);const deals=products.some(p=>p.percent);const flat=tree.flatMap(c=>[[c.slug,c.name] as [string,string],...c.children.map(k=>[k.slug,k.name] as [string,string])]);
+  const links:[string,string][]=[['Brands','/brands/'],...(deals?[['Special Offers','/offers/'] as [string,string]]:[]),['Buying Guide','/knowledge-centre/'],['About Us','/about/'],['Contact Us','/contact/']];
+  return <header className="ws-header">
+    <div className="ws-top"><div className="store-wrap"><span><StoreIcon name="truck" size={16}/>Free delivery in Nairobi CBD, G4S to every county</span><nav aria-label="Quick contacts"><a href={storeContact.phoneHref}><StoreIcon name="call" size={15}/>{storeContact.phone}</a><a href={whatsappLink()} target="_blank" rel="noopener noreferrer"><StoreIcon name="chat" size={15}/>WhatsApp</a><Link href="/track-order/">Track order</Link></nav></div></div>
+    <div className="ws-sticky"><div className="store-wrap ws-main">
+      <MobileMenu><div className="ws-drawer">
+        <Link href="/" className="ws-drawer-logo" aria-label="Weighing Scales Kenya home"><Image src="/brand/logo.webp" alt="Weighing Scales Kenya" width={184} height={42}/></Link>
+        <p>Shop by type</p><ul>{tree.map(c=><li key={c.slug}><Link href={'/product-category/'+c.slug+'/'}><StoreIcon name={categoryIcon(c.slug)} size={20}/>{c.name}<small>{c.n}</small></Link></li>)}<li><Link href="/shop/"><StoreIcon name="grid" size={20}/>All scales<small>{products.length}</small></Link></li></ul>
+        <details><summary>Shop by capacity</summary><ul className="ws-pills">{caps.map(c=><li key={c.slug}><Link href={'/capacity/'+c.slug+'/'}>{c.label}</Link></li>)}</ul></details>
+        <details><summary>Shop by industry</summary><ul>{inds.map(i=><li key={i.slug}><Link href={'/industry/'+i.slug+'/'}><StoreIcon name={i.icon} size={20}/>{i.name}</Link></li>)}</ul></details>
+        <p>Help</p><ul>{([['Scale Finder','/scale-finder/'],['Request a quote','/request-a-quote/'],['Track order','/track-order/'],['My account','/account/'],...links] as [string,string][]).map(([l,u])=><li key={u}><Link href={u}>{l}</Link></li>)}</ul>
+        <a className="ws-btn is-wa" href={whatsappLink()} target="_blank" rel="noopener noreferrer"><StoreIcon name="chat" size={19}/>WhatsApp us</a><a className="ws-btn is-line" href={storeContact.phoneHref}><StoreIcon name="call" size={18}/>{storeContact.phone}</a></div></MobileMenu>
+      <Link href="/" className="ws-logo" aria-label="Weighing Scales Kenya home"><Image src="/brand/logo.webp" alt="Weighing Scales Kenya" width={640} height={146} priority sizes="(max-width: 700px) 170px, 236px"/></Link>
+      <SearchBox categories={flat}/>
+      <div className="ws-actions"><HeaderLists/><AccountMenu/><CartButton/></div></div>
+    <div className="ws-nav"><div className="store-wrap"><MegaCloser/><nav className="store-mega" aria-label="Main navigation"><ul>
+      <li><Link href="/" className="ws-navlink">Home</Link></li>
+      <li className="mega-item"><Link href="/shop/" className="ws-navlink" aria-haspopup="true">Shop<StoreIcon name="arrow-down" size={15}/></Link><div className="ws-mega"><div className="ws-mega-types">{tree.map(c=><Link key={c.slug} href={'/product-category/'+c.slug+'/'}><span>{c.image&&<Image src={brandedPhoto(c.image)} alt="" width={64} height={64} loading="lazy"/>}</span><strong>{c.name}</strong><small>{c.n} model{c.n===1?'':'s'}</small></Link>)}</div><div className="ws-mega-foot"><Link href="/shop/">See all {products.length} scales</Link><Link href="/categories/">Browse categories</Link><Link href="/new-arrivals/">New arrivals</Link></div></div></li>
+      <li className="mega-item"><Link href="/capacity/" className="ws-navlink" aria-haspopup="true">By Capacity<StoreIcon name="arrow-down" size={15}/></Link><div className="ws-mega is-narrow"><ul className="ws-pills">{caps.map(c=><li key={c.slug}><Link href={'/capacity/'+c.slug+'/'}>{c.label}</Link></li>)}</ul><div className="ws-mega-foot"><Link href="/scale-finder/">Not sure? Use the Scale Finder</Link></div></div></li>
+      <li className="mega-item"><Link href="/industry/" className="ws-navlink" aria-haspopup="true">By Industry<StoreIcon name="arrow-down" size={15}/></Link><div className="ws-mega is-ind"><ul>{inds.map(i=><li key={i.slug}><Link href={'/industry/'+i.slug+'/'}><StoreIcon name={i.icon} size={20}/>{i.name}</Link></li>)}</ul></div></li>
+      {links.map(([l,u])=><li key={u}><Link href={u} className="ws-navlink">{l}</Link></li>)}</ul></nav><Link href="/request-a-quote/" className="ws-quote-btn"><StoreIcon name="invoice" size={18}/>Request a Quote</Link></div></div></div>
+    <nav className="ws-mbar" aria-label="Quick navigation"><Link href="/"><StoreIcon name="home" size={22}/>Home</Link><MenuOpenButton/><SearchFocus/><Link href="/wishlist/"><StoreIcon name="heart" size={22}/>Wishlist<WishCount/></Link><MobileCart/></nav>
+    <QuickView/></header>;
+}

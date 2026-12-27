@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+
+dist-admin/
+next-storefront/public/admin-static/
+__pycache__/

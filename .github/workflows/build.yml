@@ -1,0 +1,29 @@
+name: Test and build
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-audit --no-fund
+      - run: npm run seo:test && npm run catalogue:test && npm run editorial:test
+      - run: node --test scripts/admin-phase-one.test.mjs scripts/admin-phase-two.test.mjs scripts/admin-phases-three-four.test.mjs
+      - run: npx tsc --noEmit
+      - run: cd next-storefront && npm install --no-audit --no-fund && npm test
+      - run: docker build --build-arg SEO_NOINDEX=1 -t shop .
+      - name: Check the running site
+        run: |
+          docker run -d --name shop -e SEO_NOINDEX=1 -e PORT=3100 -p 3100:3100 shop
+          for i in $(seq 1 30); do curl -fsS http://localhost:3100/ > /tmp/home.html && break; sleep 1; done
+          grep -q 'Weighing Scales in Kenya' /tmp/home.html
+          curl -fsS http://localhost:3100/shop/ | grep -q '/product/'
+          curl -fsSL http://localhost:3100/admin/ | grep -q 'Staff workspace'
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:3100/nope/)" = 404

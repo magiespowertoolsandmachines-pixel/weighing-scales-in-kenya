@@ -1,0 +1,4 @@
+import {sitemap,SITEMAPS} from '../../../lib/sitemaps.mjs';
+import {INDEXABLE} from '../../../lib/seo.mjs';
+export const dynamic='force-dynamic';
+export async function GET(_req:Request,{params}:{params:Promise<{name:string}>}){const {name}=await params;const key=name.replace(/\.xml$/,'');if(!name.endsWith('.xml')||!SITEMAPS.includes(key))return new Response('Not found',{status:404});try{const xml=await sitemap(key);if(!xml||(INDEXABLE&&!xml.includes('<url>')))return new Response('No indexable URLs',{status:404,headers:{'Cache-Control':'no-store'}});return new Response(xml,{headers:{'Content-Type':'application/xml; charset=utf-8','Cache-Control':'public, max-age=60, s-maxage=60'}})}catch{return new Response('Sitemap temporarily unavailable',{status:503,headers:{'Cache-Control':'no-store','Retry-After':'60'}})}}

@@ -1,0 +1,5 @@
+import {createClient} from '@supabase/supabase-js';
+// The publishable key is intentionally browser-visible; access is controlled by RLS.
+const url=import.meta.env.VITE_SUPABASE_URL||'https://ufubyejxybgjfoifqqfz.supabase.co';
+const key=import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY||"sb_publishable_1gx6FkcdibZGunR-VT2pGA_ehgeCoxX";
+export const db=url&&key?createClient(url,key):null;

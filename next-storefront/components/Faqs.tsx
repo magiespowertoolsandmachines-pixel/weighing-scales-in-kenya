@@ -1,0 +1,1 @@
+export function Faqs({rows,title='Questions and answers'}:{rows:[string,string][];title?:string}){return <section className="ws-section ws-faqs"><h2>{title}</h2><div>{rows.map(([q,a])=><details key={q}><summary>{q}</summary><p>{a}</p></details>)}</div></section>}
