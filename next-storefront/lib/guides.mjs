@@ -19,4 +19,4 @@ const COVERS=Object.freeze({
   'how-to-choose-a-bathroom-weighing-scale':'Kinlee DT01 mechanical bathroom scale and its box'
 });
 /** @returns {{src:string,alt:string}|null} */
-export function guideCover(page){const own=approvedImage(page?.cover_image);if(own)return {src:own,alt:page.title};return page&&Object.hasOwn(COVERS,page.slug)?{src:'/guides/'+page.slug+'.webp',alt:COVERS[page.slug]}:null}
+export function guideCover(page){const own=approvedImage(page?.cover_image);if(own)return {src:own,alt:page.title};return page&&Object.hasOwn(COVERS,page.slug)?{src:'/guides/'+page.slug+'.webp',alt:page.title}:null}

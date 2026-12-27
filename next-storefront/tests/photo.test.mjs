@@ -36,3 +36,9 @@ test('a photo uploaded in the admin gets the logo card straight away, and Google
   const src=base+'3f2a9c1e-1111-4222-8333-944455556666.jpg';const s=cardSet(src);assert.ok(s.srcSet.split(', ').every(x=>x.startsWith('/photos/card-v2/')));assert.equal(originalCard(s.src.split('/').slice(2)),src);
   assert.equal(cardSet(base+'blog/pic.jpg').srcSet,'');assert.ok(cardSet(base+'blog/pic.jpg').src.startsWith('/photos/v3/'));
 });
+test('alt text falls back to the product name, and a guide cover uses the guide title',async()=>{
+  const {toProduct}=await import('../lib/store.mjs');const {guideCover}=await import('../lib/guides.mjs');
+  const row={id:'1',slug:'new-scale',name:'New Scale 30kg',price:100,stock:1,published:true,image_url:base+'a.jpg'};
+  for(const image_alt of ['','  ',null,undefined])assert.equal(toProduct({...row,image_alt}).imageAlt,'New Scale 30kg');
+  assert.equal(guideCover({slug:'x',title:'My New Guide',cover_image:base+'blog/a.jpg'}).alt,'My New Guide');
+});

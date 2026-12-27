@@ -32,7 +32,7 @@ export async function CategoryPage({slug,page}:{slug:string;page:number}){const 
   const trail:[string,string?][]=[['Home','/'],['Categories','/categories/'],...(parent?[[parent.name,'/product-category/'+parent.slug+'/'] as [string,string]]:[]),[c.name]];
   return <><div className="ws-cathead"><PageHead trail={trail} title={<>{c.name}{sub(page)}</>} intro={page===1?c.description:undefined} extraLd={[itemListLd(c.name,'/product-category/'+c.slug+'/'+(page>1?'page/'+page+'/':''),paged(rows,page).items)]}>
       {(children.length>0||caps.length>1)&&<nav className="ws-chips" aria-label="Narrow this range">{children.map(k=><Link key={k.slug} href={'/product-category/'+k.slug+'/'}>{k.name}</Link>)}{caps.length>1&&caps.map(x=><Link key={x.slug} href={'/capacity/'+x.slug+'/'}>{x.label}</Link>)}</nav>}</PageHead>
-    {pics.length>0&&<div className="ws-cathead-pics" aria-hidden="true">{pics.map(r=><Photo key={r.slug} src={r.image!} alt="" sizes="210px" width={210} height={210}/>)}</div>}</div>
+    {pics.length>0&&<div className="ws-cathead-pics" aria-hidden="true">{pics.map(r=><Photo key={r.slug} src={r.image!} alt={r.imageAlt} sizes="210px" width={210} height={210}/>)}</div>}</div>
     <List rows={rows} base={'/product-category/'+slug+'/'} page={page} hideCat={!children.length}/>
     {page===1&&CATEGORY_TEXT[slug]&&<section className="pdp-details cat-text"><RichText blocks={autoLink(richBlocks(CATEGORY_TEXT[slug]),await loadLinkTargets(),{max:4,exclude:['/product-category/'+slug+'/']})}/></section>}
     {page===1&&<Faqs ld rows={faqs} title={'About '+c.name.toLowerCase()}/>}

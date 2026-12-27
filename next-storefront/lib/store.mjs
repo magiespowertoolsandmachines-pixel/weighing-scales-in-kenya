@@ -31,7 +31,7 @@ export function toProduct(row){
   const images=[row.image_url,...(Array.isArray(row.gallery)?row.gallery:[])].map(approvedImage).filter(Boolean);
   const category=row.category&&slugPattern.test(String(row.category.slug))?{name:String(row.category.name),slug:String(row.category.slug)}:null;
   return {slug:row.slug,name:row.name.trim(),price,salePrice,percent:salePrice?Math.round((1-salePrice/price)*100):null,
-    stock:Number(row.stock)||0,image:images[0]||null,images,imageAlt:String(row.image_alt||row.name),
+    stock:Number(row.stock)||0,image:images[0]||null,images,imageAlt:String(row.image_alt||'').trim()||String(row.name),
     shortDescription:String(row.short_description||''),description:String(row.description||''),
     features:lines(row.features).slice(0,6),brand:row.brand?.name?String(row.brand.name):'',brandSlug:row.brand?.name?(slugPattern.test(String(row.brand.slug??''))?String(row.brand.slug):brandSlug(String(row.brand.name))):'',category,
     featured:row.featured===true,bestSeller:row.verified_best_seller===true,newArrival:row.new_arrival===true,promoLabel:typeof row.promo_label==='string'?row.promo_label.trim().slice(0,24):'',createdAt:String(row.created_at||''),updatedAt:String(row.updated_at||row.created_at||''),noindex:row.noindex===true,canonicalUrl:String(row.canonical_url||''),sku:String(row.sku||row.model_number||''),mpn:String(row.mpn||row.model_number||''),gtin:String(row.gtin||''),family:String(row.product_family||'').trim(),variantLabel:String(row.variant_label||'').trim(),

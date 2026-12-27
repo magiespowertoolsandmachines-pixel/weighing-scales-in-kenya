@@ -12,5 +12,5 @@ export function CapacityDial({products}:{products:Pick5[]}){
     <label className="ws-dial-label" htmlFor="ws-load">What is the heaviest thing you weigh?</label>
     <output htmlFor="ws-load" className="ws-dial-out">{kgLabel(kg)}</output>
     <input id="ws-load" type="range" min={0} max={STOPS.length-1} step={1} value={i} onChange={e=>setI(Number(e.target.value))} aria-valuetext={kgLabel(kg)}/>
-    <ul className="ws-dial-list" aria-live="polite">{rows.slice(0,3).map(p=><li key={p.slug}><Link href={'/product/'+p.slug+'/'}>{p.image&&<Photo src={p.image} alt="" sizes="52px" width={52} height={52}/>}<span><strong>{p.name}</strong><small>{priceLabel(p.now)}</small></span></Link></li>)}{!rows.length&&<li>No listed scale is rated this high. <Link href="/request-a-quote/">Ask us for one</Link></li>}</ul>
+    <ul className="ws-dial-list" aria-live="polite">{rows.slice(0,3).map(p=><li key={p.slug}><Link href={'/product/'+p.slug+'/'}>{p.image&&<Photo src={p.image} alt={p.name} sizes="52px" width={52} height={52}/>}<span><strong>{p.name}</strong><small>{priceLabel(p.now)}</small></span></Link></li>)}{!rows.length&&<li>No listed scale is rated this high. <Link href="/request-a-quote/">Ask us for one</Link></li>}</ul>
     <Link className="ws-text" href="/scale-finder/">Answer a few questions for a closer match</Link></div>}
