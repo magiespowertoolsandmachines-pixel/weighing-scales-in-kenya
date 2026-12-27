@@ -3,12 +3,13 @@
 import {SITE,abs,INDEXABLE} from './seo.mjs';
 import {loadProducts,loadCategories,loadBrands,brandList,productsInCategory} from './store.mjs';
 import {loadAllPages,routeFor,canonicalMetadata} from './content.mjs';
+import {guideCover} from './guides.mjs';
 import {companyPages} from './company-information.mjs';
 
 // One file per kind of page, so Search Console shows how each group is indexed.
 export const SITEMAPS=['products','categories','types','capacities','industries','brands','pages','blog'];
 const HIDDEN_CATEGORIES=new Set(['uncategorized']);
-export const STATIC_PAGES=['/','/shop/','/categories/','/brands/','/capacity/','/industry/','/new-arrivals/','/scale-finder/','/request-a-quote/','/price-list/','/faqs/'];
+export const STATIC_PAGES=['/','/shop/','/categories/','/brands/','/capacity/','/industry/','/scale-finder/','/request-a-quote/','/price-list/','/faqs/'];
 
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&apos;');
 function day(v){const d=new Date(v);return Number.isFinite(d.getTime())?d.toISOString():undefined}
@@ -18,7 +19,8 @@ function urlset(entries,images=false){return '<?xml version="1.0" encoding="UTF-
 /** Product URLs that should be indexed (exported for tests and the SEO audit). */
 export function indexableProducts(products){return products.filter(p=>!p.noindex&&(!p.canonicalUrl||p.canonicalUrl.replace(/^https?:\/\/(www\.)?/,'')===abs('/product/'+p.slug+'/').replace(/^https?:\/\/(www\.)?/,'')))}
 export function indexableCategories(categories,products){return categories.filter(c=>!c.noindex&&!HIDDEN_CATEGORIES.has(c.slug)&&productsInCategory(products,categories,c.slug).length>0)}
-export function indexableBrands(products,brands){const off=new Set(brands.filter(b=>b.noindex||!b.description).map(b=>b.slug));return brandList(products).filter(b=>!off.has(b.slug))}
+// A brand with one product is left out: the product's own page is the one that should rank.
+export function indexableBrands(products,brands){const off=new Set(brands.filter(b=>b.noindex||!b.description).map(b=>b.slug));return brandList(products).filter(b=>!off.has(b.slug)&&b.count>1)}
 export function indexablePages(pages){return pages.filter(p=>!p.noindex&&routeFor(p)&&canonicalMetadata(p)===abs(routeFor(p)))}
 
 export async function sitemapIndex(){const parts=await Promise.all(SITEMAPS.map(async n=>{const xml=await sitemap(n)??'';if(!xml.includes('<url>'))return '';const last=[...xml.matchAll(/<lastmod>([^<]+)<\/lastmod>/g)].map(m=>m[1]).sort().at(-1);return '<sitemap><loc>'+esc(SITE+'/sitemaps/'+n+'.xml')+'</loc>'+(last?'<lastmod>'+last+'</lastmod>':'')+'</sitemap>'}));return '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+parts.filter(Boolean).join('\n')+'\n</sitemapindex>\n'}
@@ -40,6 +42,6 @@ export async function sitemap(name){
   if(name==='pages'||name==='blog'){const [pages,ps]=await Promise.all([loadAllPages(process.env,fetch,{strict:true}),name==='pages'?loadProducts():Promise.resolve([])]);const rows=indexablePages(pages).filter(p=>{const depth=routeFor(p).split('/').filter(Boolean).length;return name==='pages'?depth===1:depth===2});
     const newest=latest(...ps.map(p=>p.updatedAt));const dbPaths=new Set(pages.map(p=>routeFor(p)));const fallback=name==='pages'?companyPages().map(c=>'/'+c.slug+'/').filter(x=>x!=='/returns-warranty/'&&!dbPaths.has(x)&&!pages.some(p=>'/'+p.slug+'/'===x)):[];
     const statics=name==='pages'?[...STATIC_PAGES,...(ps.some(p=>p.salePrice!=null)?['/offers/']:[]),...fallback].filter(s=>!rows.some(r=>routeFor(r)===s)).map(path=>({path,lastmod:newest})):[];
-    return urlset([...statics,...rows.map(p=>({path:routeFor(p),lastmod:latest(p.modified_at,p.published_at)}))])}
+    return urlset([...statics,...rows.map(p=>({path:routeFor(p),lastmod:latest(p.modified_at,p.published_at),images:guideCover(p)?[abs(guideCover(p).src)]:[]}))],true)}
   return null;
 }

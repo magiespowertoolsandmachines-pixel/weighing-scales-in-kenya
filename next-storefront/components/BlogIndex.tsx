@@ -2,7 +2,7 @@ import Link from './HoverLink';
 import Image from 'next/image';
 import {loadDirectory,routeFor,type Page} from '../lib/content.mjs';
 import {Crumbs} from './Crumbs';import {Pagination} from './Pagination';
-import {StoreIcon} from './StoreIcon';
+import {guideCover} from '../lib/guides.mjs';import {StoreIcon} from './StoreIcon';
 import {abs,breadcrumbLd,ldJson} from '../lib/seo.mjs';
 // Blog index: a featured latest post, a card grid and crawlable pagination (/blog/page/2/).
 export const BLOG_PER_PAGE=12;
@@ -11,7 +11,6 @@ const plain=(s:string)=>s.replace(/^[ \t]*\|?[ \t]*:?-{3,}.*$/gm,'').replace(/^#
 function excerpt(p:Post,n=170){const t=plain(String(p.summary||p.meta_description||p.body||''));return t.length>n?t.slice(0,n).replace(/\s+\S*$/,'')+'…':t}
 const minutes=(p:Post)=>Math.max(1,Math.round(String(p.body||'').split(/\s+/).length/200));
 const dateOf=(p:Post)=>{const d=p.published_at||p.modified_at;return d?new Date(d).toLocaleDateString('en-KE',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Nairobi'}):''};
-const okImage=(u?:string|null)=>!!u&&/^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\//.test(u);
 
 export async function loadBlogPosts():Promise<Post[]>{
   const rows=await loadDirectory("blog").catch(():Post[]=>[]);
@@ -19,7 +18,7 @@ export async function loadBlogPosts():Promise<Post[]>{
 }
 
 function Cover({p,sizes,priority=false}:{p:Post;sizes:string;priority?:boolean}){
-  return okImage(p.cover_image)?<Image src={p.cover_image!} alt={p.title} fill sizes={sizes} className="blog-cover-img" priority={priority}/>
+  const c=guideCover(p);return c?<Image src={c.src} alt={c.alt} fill sizes={sizes} className="blog-cover-img" priority={priority}/>
     :<span className="blog-cover-ph" aria-hidden="true"><StoreIcon name="scale" size={44}/></span>;
 }
 function Meta({p}:{p:Post}){return <p className="blog-meta">{dateOf(p)&&<time dateTime={p.published_at||p.modified_at||undefined}>{dateOf(p)}</time>}<span>{minutes(p)} min read</span>{p.author_name&&<span>{p.author_name}</span>}</p>}
@@ -30,7 +29,7 @@ export async function BlogIndex({page,intro}:{page:number;intro?:string}){
   const list=posts.slice((p-1)*BLOG_PER_PAGE,p*BLOG_PER_PAGE);
   const featured=p===1?list[0]:undefined;const rest=featured?list.slice(1):list;
   const ld={'@context':'https://schema.org','@type':'Blog','@id':abs('/blog/#blog'),name:'Weighing Scales Kenya Blog',url:abs('/blog/'+(p>1?'page/'+p+'/':'')),description:intro||'Buying guides, scale care tips and news from Weighing Scales Kenya.',
-    blogPost:list.map(x=>({'@type':'BlogPosting',headline:x.title,url:abs(routeFor(x)!),datePublished:x.published_at||undefined,dateModified:x.modified_at||undefined,image:okImage(x.cover_image)?x.cover_image:undefined,author:{'@type':'Organization',name:x.author_name||'Weighing Scales Kenya'}}))};
+    blogPost:list.map(x=>({'@type':'BlogPosting',headline:x.title,url:abs(routeFor(x)!),datePublished:x.published_at||undefined,dateModified:x.modified_at||undefined,image:guideCover(x)?abs(guideCover(x)!.src):undefined,author:{'@type':'Organization',name:x.author_name||'Weighing Scales Kenya',url:abs('/about/')}}))};
   return <div className="blog-page">
     <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(breadcrumbLd([['Home','/'],['Blog']]))}/>
