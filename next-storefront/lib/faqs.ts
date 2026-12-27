@@ -14,4 +14,13 @@ export const faqs=(prices:number[]):[string,string][]=>[
   ['Must a business scale be verified?','Yes, if you use it to buy or sell by weight. The Weights and Measures Act requires trade scales to be verified and stamped. Ask us about the stamp before you buy.'],
   ['Can I test a scale before I buy?','Yes. Visit us at Shop 1, Spiral Heights Towers Guest House, River Road, Nairobi. We are open Monday to Saturday, 8am to 5pm.'],
   ['What if my scale arrives damaged?','Tell us within 7 days with a photo or short video. We check it, then repair it, replace it or refund you.']];
+// Shown only on the questions page: services, and honest answers about scales we do not sell.
+export const moreFaqs:[string,string][]=[
+  ['Which scales do you not sell?','We do not list smart body scales, baby scales, medical column scales, laboratory balances, livestock crates or truck weighbridges. Tell us what you need to weigh and we will say honestly if one of our scales suits it.'],
+  ['Can I rent a weighing scale for a short project or stock audit?','We sell scales and do not list any for hire. Send us your dates, the capacity you need and the place on WhatsApp, and we will tell you what is possible.'],
+  ['Do you sell waterproof scales for a butchery or fish market?','None of our scales is listed as waterproof. For a place that is washed down with water, ask a supplier for a scale rated IP65 or higher. With ours, keep the scale dry and wipe it after work.'],
+  ['Do you have solar-powered scales?','We do not list one. Dial scales need no power at all. A rechargeable scale can also charge from a solar system, as long as its inverter gives normal 240V mains power.'],
+  ['Can a weighing scale connect to stock or till software?','Only if it has a data output such as RS232, USB or Bluetooth, and your software supports that model. Ask your till or stock software supplier for a list of scales that work, then send it to us. We do not sell the software.'],
+  ['Do you install and service industrial scales?','Ask us before you order a floor scale, so we can talk about delivery, setting it up and what your floor needs. For a repair, send the model and a short video on WhatsApp first.'],
+  ['What is the HS code for weighing scales?','Weighing machines fall under HS heading 8423. Fine laboratory balances fall under 9016. Your clearing agent can confirm the full code and the duty.']];
 export const faqLd=(rows:[string,string][])=>({'@context':'https://schema.org','@type':'FAQPage',mainEntity:rows.map(([q,a])=>({'@type':'Question',name:q,acceptedAnswer:{'@type':'Answer',text:a}}))});
