@@ -1,4 +1,4 @@
-import type {Metadata} from 'next';import Link from 'next/link';
+import type {Metadata} from 'next';import Link from 'next/link';import {Crumbs} from '../../../components/Crumbs';
 import {Gallery} from '../../../components/Gallery';import {BuyBox,ShareLinks} from '../../../components/BuyBox';import {ScaleGrid} from '../../../components/ScaleCard';import {RecentlyViewed} from '../../../components/SavedLists';import {HelpStrip} from '../../../components/HelpStrip';import {Faqs} from '../../../components/Faqs';import {StoreIcon} from '../../../components/StoreIcon';import {RichText,richBlocks} from '../../../components/RichText';
 import {autoLink} from '../../../lib/autolink.mjs';import {loadLinkTargets} from '../../../lib/linking.mjs';import {detailedDescription,SHIPPING} from '../../../lib/merchant-feed.mjs';import {familyMembers,loadCategories,loadProduct,loadProducts,loadReviews,priceLabel,storeContact,storePromises,type StoreProduct} from '../../../lib/store.mjs';
 import {abs,breadcrumbLd,clip,ldJson,robotsFor} from '../../../lib/seo.mjs';import {redirectOr404} from '../../../lib/redirects';import {capSlug,kgLabel,lite} from '../../../lib/scales';
@@ -29,7 +29,7 @@ const facts:[string,string][]=([['Capacity',L.cap],['Readability',L.read],['Disp
 const ORDER=['Brand','Model','Scale type','Technology','Maximum capacity','Minimum capacity','Readability','Price computing','Shows','Display','Units','Platform size','Platform','Guard rails','Power','In the box'];const rank=(k:string)=>{const i=ORDER.indexOf(k);return i<0?ORDER.length:i};
 const table:[string,string][]=[...(p.brand&&!p.specs.some(([k])=>k==='Brand')?[['Brand',p.brand] as [string,string]]:[]),...[...p.specs].sort((a,b)=>rank(a[0])-rank(b[0])),...(p.sku?[['SKU',p.sku] as [string,string]]:[])];
 return <><script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)}/>
-  <nav className="crumbs" aria-label="Breadcrumb">{crumbs.map(([n,u],i)=><span key={n}>{i>0&&<i aria-hidden="true">/</i>}{u&&i<crumbs.length-1?<Link href={u}>{n}</Link>:<span aria-current="page">{n}</span>}</span>)}</nav>
+  <Crumbs trail={crumbs}/>
   <article className="pdp"><Gallery images={p.images.length?p.images:['/brand/logo.png']} alt={p.imageAlt} badge={p.percent?<span className="shop-badge">−{p.percent}%</span>:null}/>
     <div className="pdp-summary">
       {(p.brand||p.bestSeller||p.newArrival||p.promoLabel)&&<div className="pdp-tags">{p.brand&&<Link href={'/brands/'+p.brandSlug+'/'} className="shop-card-cat">{p.brand}</Link>}{p.bestSeller&&<span className="pdp-tag">Bestseller</span>}{p.newArrival&&<span className="pdp-tag">New</span>}{p.promoLabel&&<span className="pdp-tag is-promo">{p.promoLabel}</span>}</div>}

@@ -1,9 +1,9 @@
 'use client';
 // The home page signature: slide to the weight you need and the dial, the count and the scales below follow.
 import {useMemo,useState} from 'react';import Link from 'next/link';import Image from 'next/image';
-import type {Lite} from '../lib/scales';import {kgLabel} from '../lib/scales';import {priceLabel} from '../lib/contact.mjs';import {brandedPhoto} from '../lib/photo.mjs';
+import type {Lite} from '../lib/scales';type Pick5=Pick<Lite,'slug'|'name'|'kg'|'now'|'image'>;import {kgLabel} from '../lib/scales';import {priceLabel} from '../lib/contact.mjs';import {brandedPhoto} from '../lib/photo.mjs';
 const STOPS=[.1,.3,.5,1,2,5,10,20,30,40,50,100,150,200,300,500,600,1000];
-export function CapacityDial({products}:{products:Lite[]}){
+export function CapacityDial({products}:{products:Pick5[]}){
   const [i,setI]=useState(8);const kg=STOPS[i];const angle=-120+i/(STOPS.length-1)*240;
   const rows=useMemo(()=>products.filter(p=>p.kg!=null&&p.kg>=kg).sort((a,b)=>a.kg!-b.kg!||Number(b.now>0)-Number(a.now>0)||a.now-b.now),[products,kg]);
   return <div className="ws-dial">

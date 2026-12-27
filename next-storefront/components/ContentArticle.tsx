@@ -1,4 +1,4 @@
-import Link from 'next/link';import {ApprovedImage} from './ApprovedImage';import {type Page,routeFor} from '../lib/content.mjs';import {ShopMap} from './ShopMap';import {RichText,richBlocks} from './RichText';import {autoLink,type LinkTarget} from '../lib/autolink.mjs';import {abs,breadcrumbLd,clip,ldJson} from '../lib/seo.mjs';
+import {Crumbs} from './Crumbs';import Link from 'next/link';import {ApprovedImage} from './ApprovedImage';import {type Page,routeFor} from '../lib/content.mjs';import {ShopMap} from './ShopMap';import {RichText,richBlocks} from './RichText';import {autoLink,type LinkTarget} from '../lib/autolink.mjs';import {abs,breadcrumbLd,clip,ldJson} from '../lib/seo.mjs';
 const HUBS:Record<string,string>={blog:'Blog','knowledge-centre':'Knowledge centre',glossary:'Glossary',resources:'Resources','store-locations':'Store locations',manuals:'Manuals','manuals-datasheets':'Manuals & data sheets'};
 const PAGE_TYPE:Record<string,string>={about:'AboutPage',contact:'ContactPage','store-locations':'ContactPage'};
 // Content pages and blog posts: Markdown from the admin rich-text editor (same renderer as product pages).
@@ -11,7 +11,7 @@ export function ContentArticle({page,links,related=[]}:{page:Page;links?:LinkTar
     :{'@context':'https://schema.org','@type':PAGE_TYPE[page.slug]??'WebPage',name:page.title,description:clip(page.meta_description||page.summary||page.body),url:abs(path),isPartOf:{'@id':abs('/#website')},...(page.modified_at?{dateModified:page.modified_at}:{}),...(PAGE_TYPE[page.slug]?{about:{'@id':abs('/#organization')}}:{})};
   return <article className={"content-article max-w-3xl rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-6 sm:p-10 space-y-5"+(isPost?" blog-article":"")}>
     <script type="application/ld+json" dangerouslySetInnerHTML={ldJson([main,breadcrumbLd(trail)])}/>
-    <nav aria-label="Breadcrumb" className="text-sm">{trail.map(([n,u],i)=><span key={n}>{i>0&&' / '}{u&&i<trail.length-1?<Link href={u}>{n}</Link>:<span aria-current="page">{n}</span>}</span>)}</nav>
+    <Crumbs trail={trail}/>
     <h1 className="text-3xl sm:text-4xl font-extrabold">{page.title}</h1>
     <ApprovedImage src={page.cover_image} alt={page.title}/>
     {page.author_name&&<p>By {page.author_name}</p>}{page.modified_at&&<p className="text-sm">Updated <time dateTime={page.modified_at}>{page.modified_at.slice(0,10)}</time></p>}

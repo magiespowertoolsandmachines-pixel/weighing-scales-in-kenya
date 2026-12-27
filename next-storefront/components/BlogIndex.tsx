@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import {loadDirectory,routeFor,type Page} from '../lib/content.mjs';
-import {Pagination} from './Pagination';
+import {Crumbs} from './Crumbs';import {Pagination} from './Pagination';
 import {StoreIcon} from './StoreIcon';
 import {abs,breadcrumbLd,ldJson} from '../lib/seo.mjs';
 // Blog index: a featured latest post, a card grid and crawlable pagination (/blog/page/2/).
@@ -35,7 +35,7 @@ export async function BlogIndex({page,intro}:{page:number;intro?:string}){
     <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={ldJson(breadcrumbLd([['Home','/'],['Blog']]))}/>
     <header className="blog-hero">
-      <nav className="blog-crumbs" aria-label="Breadcrumb"><Link href="/">Home</Link><span>/</span><span aria-current="page">Blog</span></nav>
+      <Crumbs trail={[['Home','/'],['Blog']]}/>
       <h1>Weighing Scales Kenya Blog{p>1?<small>Page {p}</small>:null}</h1>
       <p>{intro||'Buying guides and care tips to help you choose and look after a weighing scale in Kenya.'}</p>
     </header>

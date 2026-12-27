@@ -1,0 +1,3 @@
+import Link from 'next/link';import {StoreIcon} from './StoreIcon';
+/** Centred breadcrumb pill used on every page. The last item is the current page. */
+export function Crumbs({trail}:{trail:[string,string?][]}){return <nav className="ws-crumbs" aria-label="Breadcrumb"><ol>{trail.map(([n,u],i)=><li key={n+i}>{i>0&&<svg className="ws-crumb-sep" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="m9 6 6 6-6 6"/></svg>}{u&&i<trail.length-1?<Link href={u}>{i===0&&<StoreIcon name="home" size={16}/>}{n}</Link>:<span aria-current="page">{n}</span>}</li>)}</ol></nav>}
