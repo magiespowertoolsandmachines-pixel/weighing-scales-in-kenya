@@ -5,7 +5,8 @@ import {loadProducts,loadCategories,loadBrands,brandList,productsInCategory} fro
 import {loadAllPages,routeFor,canonicalMetadata} from './content.mjs';
 import {companyPages} from './company-information.mjs';
 
-export const SITEMAPS=['products','categories','brands','guides','pages','blog'];
+// One file per kind of page, so Search Console shows how each group is indexed.
+export const SITEMAPS=['products','categories','types','capacities','industries','brands','pages','blog'];
 const HIDDEN_CATEGORIES=new Set(['uncategorized']);
 export const STATIC_PAGES=['/','/shop/','/categories/','/brands/','/capacity/','/industry/','/new-arrivals/','/scale-finder/','/request-a-quote/','/price-list/','/faqs/'];
 
@@ -28,10 +29,17 @@ export async function sitemap(name){
   if(name==='categories'){const [cs,ps]=await Promise.all([loadCategories(),loadProducts()]);return urlset(indexableCategories(cs,ps).map(c=>({path:'/product-category/'+c.slug+'/',lastmod:latest(c.updatedAt,...productsInCategory(ps,cs,c.slug).map(p=>p.updatedAt))})))}
   if(name==='brands'){const [ps,bs]=await Promise.all([loadProducts(),loadBrands()]);return urlset(indexableBrands(ps,bs).map(b=>({path:'/brands/'+b.slug+'/',lastmod:latest(bs.find(x=>x.slug===b.slug)?.updatedAt,...ps.filter(p=>p.brandSlug===b.slug).map(p=>p.updatedAt))})))}
   // Capacity and industry landing pages exist only while products match them.
-  if(name==='guides'){const {capacitiesOf,forIndustry,INDUSTRIES,lite}=await import('./scales.ts');const {COLLECTIONS,collectionRows}=await import('./collections.ts');const ps=await loadProducts();const rows=ps.map(lite);const when=list=>latest(...ps.filter(p=>list.some(x=>x.slug===p.slug)).map(p=>p.updatedAt));return urlset([...COLLECTIONS.map(c=>({c,r:collectionRows(rows,c)})).filter(x=>x.r.length).map(x=>({path:'/weighing-scales/'+x.c.slug+'/',lastmod:when(x.r)})),...capacitiesOf(rows).map(c=>({path:'/capacity/'+c.slug+'/',lastmod:when(c.rows)})),...INDUSTRIES.map(i=>({i,r:forIndustry(rows,i)})).filter(x=>x.r.length).map(x=>({path:'/industry/'+x.i.slug+'/',lastmod:when(x.r)}))])}
+  if(['types','capacities','industries'].includes(name)){
+    const {capacitiesOf,forIndustry,INDUSTRIES,lite}=await import('./scales.ts');const ps=await loadProducts();const rows=ps.map(lite);
+    const when=list=>latest(...ps.filter(p=>list.some(x=>x.slug===p.slug)).map(p=>p.updatedAt));
+    if(name==='types'){const {COLLECTIONS,collectionRows}=await import('./collections.ts');return urlset(COLLECTIONS.map(c=>({c,r:collectionRows(rows,c)})).filter(x=>x.r.length).map(x=>({path:'/weighing-scales/'+x.c.slug+'/',lastmod:when(x.r)})))}
+    // A capacity with a single model is noindex: its product page is the one that should rank.
+    if(name==='capacities')return urlset(capacitiesOf(rows).filter(c=>c.rows.length>1).map(c=>({path:'/capacity/'+c.slug+'/',lastmod:when(c.rows)})));
+    return urlset(INDUSTRIES.map(i=>({i,r:forIndustry(rows,i)})).filter(x=>x.r.length).map(x=>({path:'/industry/'+x.i.slug+'/',lastmod:when(x.r)})));
+  }
   if(name==='pages'||name==='blog'){const [pages,ps]=await Promise.all([loadAllPages(process.env,fetch,{strict:true}),name==='pages'?loadProducts():Promise.resolve([])]);const rows=indexablePages(pages).filter(p=>{const depth=routeFor(p).split('/').filter(Boolean).length;return name==='pages'?depth===1:depth===2});
     const newest=latest(...ps.map(p=>p.updatedAt));const dbPaths=new Set(pages.map(p=>routeFor(p)));const fallback=name==='pages'?companyPages().map(c=>'/'+c.slug+'/').filter(x=>x!=='/returns-warranty/'&&!dbPaths.has(x)&&!pages.some(p=>'/'+p.slug+'/'===x)):[];
-    const statics=name==='pages'?[...STATIC_PAGES,...fallback].filter(s=>!rows.some(r=>routeFor(r)===s)).map(path=>({path,lastmod:newest})):[];
+    const statics=name==='pages'?[...STATIC_PAGES,...(ps.some(p=>p.salePrice!=null)?['/offers/']:[]),...fallback].filter(s=>!rows.some(r=>routeFor(r)===s)).map(path=>({path,lastmod:newest})):[];
     return urlset([...statics,...rows.map(p=>({path:routeFor(p),lastmod:latest(p.modified_at,p.published_at)}))])}
   return null;
 }

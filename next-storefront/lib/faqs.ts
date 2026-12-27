@@ -7,7 +7,7 @@ export const faqs=(prices:number[]):[string,string][]=>[
   ['How do I check whether a weighing scale is accurate?','Put it on a hard, level surface and let it settle at zero. Weigh an item whose weight you know three times. The readings should match each other and the known weight.'],
   ['Is a digital or mechanical scale better for a small business?','Digital suits most shops, because it can work out the price and show the total. A mechanical scale is a good backup where there is no power.'],
   ['Where can I buy a weighing scale in Nairobi?','Visit us at Shop 1, Spiral Heights Towers Guest House, River Road, or order here for delivery to any county.'],
-  ['Why do some scales say Call for price?','The price of those models has not been confirmed online yet. Tap Get price or WhatsApp us and we will send you the current price.'],
+  ['Is the price on the website the price I pay?','Yes, for the scale itself. Courier delivery outside Nairobi CBD is extra, and we confirm that fee before we send your order.'],
   ['Do you deliver outside Nairobi?','Yes. We send orders to every county by G4S courier, usually in 1 to 3 working days. You pay the courier fee, which starts from KSh 1,000. We confirm it before we dispatch.'],
   ['Is delivery free in Nairobi?','Delivery is free within Nairobi CBD. For the rest of Nairobi we use Bolt or Uber, and you pay that fee.'],
   ['How can I pay?','Pay with M-Pesa or card at checkout, handled by Paystack. You can also order on WhatsApp and pay when we confirm, or pay when you collect at the shop.'],

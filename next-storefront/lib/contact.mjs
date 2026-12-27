@@ -12,5 +12,5 @@ export const storePromises=Object.freeze([
   {title:'A real shop',text:'Come and test a scale on River Road, Nairobi',icon:'pin'}
 ]);
 export function whatsappLink(message='Hello Weighing Scales Kenya, I would like to make an enquiry.'){return 'https://wa.me/'+storeContact.whatsappNumber+'?text='+encodeURIComponent(message)}
-export function priceLabel(amount){return Number(amount)>0?'KSh '+Number(amount).toLocaleString('en-KE',{maximumFractionDigits:0}):'Call for price'}
-export function productWhatsappLink(product,qty=1){const price=product.salePrice??product.price;return whatsappLink('Hello Weighing Scales Kenya, I would like to order:\n'+product.name+(product.variantLabel?' ('+product.variantLabel+')':'')+'\nQuantity: '+qty+'\nPrice: '+priceLabel(price)+(product.slug?'\nhttps://www.weighingscaleskenya.co.ke/product/'+product.slug+'/':''))}
+export function priceLabel(amount){return Number(amount)>0?'KSh '+Number(amount).toLocaleString('en-KE',{maximumFractionDigits:0}):''}
+export function productWhatsappLink(product,qty=1){const price=product.salePrice??product.price;return whatsappLink('Hello Weighing Scales Kenya, I would like to order:\n'+product.name+(product.variantLabel?' ('+product.variantLabel+')':'')+'\nQuantity: '+qty+(priceLabel(price)?'\nPrice: '+priceLabel(price):'')+(product.slug?'\nhttps://www.weighingscaleskenya.co.ke/product/'+product.slug+'/':''))}

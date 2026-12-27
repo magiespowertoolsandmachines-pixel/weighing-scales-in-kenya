@@ -24,7 +24,8 @@ async function read(table,params,env,request){
 function lines(text){return String(text??'').split(/\r?\n|•/).map(x=>x.replace(/^[-*\s]+/,'').trim()).filter(Boolean)}
 export function toProduct(row){
   if(!row||row.published!==true||row.is_demo===true||!slugPattern.test(String(row.slug))||typeof row.name!=='string')return null;
-  const price=Number(row.price);if(!Number.isFinite(price)||price<0)return null;
+  // A scale with no price stays out of the shop until one is set in the admin, so no page ever shows a missing price.
+  const price=Number(row.price);if(!Number.isFinite(price)||price<=0)return null;
   const sale=row.sale_price==null?null:Number(row.sale_price);
   const salePrice=Number.isFinite(sale)&&sale>0&&sale<price?sale:null;
   const images=[row.image_url,...(Array.isArray(row.gallery)?row.gallery:[])].map(approvedImage).filter(Boolean);

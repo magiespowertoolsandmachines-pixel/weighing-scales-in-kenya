@@ -23,7 +23,6 @@ const productLd:Record<string,unknown>={'@context':'https://schema.org','@type':
   ...(p.family&&family.length?{isVariantOf:{'@id':abs('/product/'+[p,...family].sort((a,b)=>a.slug.localeCompare(b.slug))[0].slug+'/')+'#group'}}:{})};
 const groupLd=p.family&&family.length?{'@context':'https://schema.org','@type':'ProductGroup','@id':abs('/product/'+[p,...family].sort((a,b)=>a.slug.localeCompare(b.slug))[0].slug+'/')+'#group',name:p.family,productGroupID:p.family.toLowerCase().replace(/[^a-z0-9]+/g,'-'),brand:p.brand?{'@type':'Brand',name:p.brand}:undefined,variesBy:'https://schema.org/additionalProperty',hasVariant:[p,...family].map(v=>({'@type':'Product',url:abs('/product/'+v.slug+'/'),name:v.name,sku:listingSku(v.sku)}))}:null;
 const crumbs:[string,string?][]=[['Home','/'],...(parentCat?[[parentCat.name,'/product-category/'+parentCat.slug+'/'] as [string,string]]:[]),...(p.category?[[p.category.name,'/product-category/'+p.category.slug+'/'] as [string,string]]:[['Shop','/shop/'] as [string,string]]),[p.name]];
-// Google needs an offer or a review for a product result, so models without a price send breadcrumbs only.
 const ld=[breadcrumbLd(crumbs),...(offer||reviews.length?[productLd]:[]),...(groupLd&&offer?[groupLd]:[])];
 const facts:[string,string][]=([['Capacity',L.cap],['Readability',L.read],['Display',L.display],['Power',L.power]] as [string,string][]).filter(x=>x[1]);
 const ORDER=['Brand','Model','Scale type','Technology','Maximum capacity','Minimum capacity','Readability','Price computing','Shows','Display','Units','Platform size','Platform','Guard rails','Power','In the box'];const rank=(k:string)=>{const i=ORDER.indexOf(k);return i<0?ORDER.length:i};
@@ -53,7 +52,7 @@ return <><script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)}
     {p.manualUrl&&<p><a href={p.manualUrl} target="_blank" rel="noopener noreferrer">Download the manual</a></p>}{p.videoUrl&&<p><a href={p.videoUrl} target="_blank" rel="noopener noreferrer">Watch the video</a></p>}
     <p className="pdp-more">See more: {L.kg&&<><Link href={'/capacity/'+capSlug(L.kg)+'/'}>{kgLabel(L.kg)} scales</Link>{' · '}</>}{p.category&&<><Link href={'/product-category/'+p.category.slug+'/'}>all {p.category.name.toLowerCase()}</Link>{' · '}</>}<Link href="/price-list/">price list</Link></p>
   </section>
-  {p.faqs.length>0&&<Faqs rows={p.faqs.map(f=>[f.question,f.answer])}/>}
+  {p.faqs.length>0&&<Faqs ld rows={p.faqs.map(f=>[f.question,f.answer])}/>}
   {reviews.length>0&&<section id="reviews" className="ws-section"><h2>Customer reviews</h2>{reviews.map(r=><blockquote key={r.id} className="ws-review"><strong>{r.rating} out of 5</strong><p>{r.text}</p></blockquote>)}</section>}
   {similar.length>0&&<section className="ws-section"><div className="ws-head"><h2>Related products</h2>{p.category&&<Link href={'/product-category/'+p.category.slug+'/'}>All {p.category.name.toLowerCase()}</Link>}</div><ScaleGrid products={similar}/></section>}
   <RecentlyViewed products={all.map(lite)} current={p.slug}/><HelpStrip title="Is this the right scale for you?" message={'Hello Weighing Scales Kenya, is this scale right for me? '+p.name+' '+url}/></>}

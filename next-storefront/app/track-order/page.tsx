@@ -1,3 +1,3 @@
 import type {Metadata} from 'next';import {PageHead} from '../../components/PageHead';import {TrackOrder} from '../../components/RequestForm';import {robotsFor} from '../../lib/seo.mjs';
-export const metadata:Metadata={title:{absolute:'Track Your Order | Weighing Scales Kenya'},description:'Check the progress of your Weighing Scales Kenya order. Enter your order number and the phone number you used at checkout.',alternates:{canonical:'/track-order/'},robots:robotsFor()};
+export const metadata:Metadata={title:{absolute:'Track Your Order | Weighing Scales Kenya'},description:'Check the progress of your Weighing Scales Kenya order. Enter your order number and the phone number you used at checkout.',alternates:{canonical:'/track-order/'},robots:robotsFor(true)};
 export default function P(){return <><PageHead trail={[['Home','/'],['Track order']]} title="Track your order" intro="Your order number is in your confirmation email or WhatsApp message."/><TrackOrder/></>}

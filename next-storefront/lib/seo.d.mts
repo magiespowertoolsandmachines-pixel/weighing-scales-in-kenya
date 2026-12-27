@@ -7,5 +7,7 @@ export function clip(text:unknown,max?:number):string;
 export function breadcrumbLd(items:[string,string?][]):Record<string,unknown>;
 export function organizationLd():Record<string,unknown>;
 export function websiteLd():Record<string,unknown>;
-export function itemListLd(name:string,path:string,products:{slug:string;name:string}[]):Record<string,unknown>;
+export function itemListLd(name:string,path:string,products:{slug:string;name:string}[],max?:number):Record<string,unknown>;
+export function hubLd(name:string,path:string,links:[string,string][]):Record<string,unknown>;
+export function faqPageLd(rows:[string,string][]):Record<string,unknown>;
 export function ldJson(data:unknown):{__html:string};

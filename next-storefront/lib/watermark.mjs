@@ -16,3 +16,11 @@ export async function addWatermark(input){
   if(sw<=W&&sh<=H)layers.unshift({...layer([15,35,40],soft.map(v=>Math.min(100,v*.5)),sw,sh),left:Math.max(0,Math.min(W-sw,left-pad)),top:Math.max(0,Math.min(H-sh,top-pad))});
   return sharp(base.data).composite(layers).webp({quality:84}).toBuffer();
 }
+
+/** Square copy cut close to the product on white, so it fills a card. */
+export async function trimCard(input){
+  const {data,info}=await sharp(input,{limitInputPixels:60_000_000}).rotate().flatten({background:'#fff'}).trim({background:'#ffffff',threshold:18}).toBuffer({resolveWithObject:true});
+  const s=Math.round(Math.max(info.width,info.height)*1.06),x=s-info.width,y=s-info.height;
+  const square=await sharp(data).extend({left:Math.floor(x/2),right:Math.ceil(x/2),top:Math.floor(y/2),bottom:Math.ceil(y/2),background:'#fff'}).toBuffer();
+  return sharp(square).resize({width:900,height:900,withoutEnlargement:true}).webp({quality:84}).toBuffer();
+}

@@ -60,22 +60,20 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
   const slugs=new Set(items.map(x=>x.slug));const cats=new Set(items.map(x=>catOf[x.slug]).filter(Boolean));
   const shown=useMemo(()=>offers.filter(o=>!slugs.has(o.slug)&&(o.trigger==='always'||(o.trigger==='product'&&o.triggerSlug&&slugs.has(o.triggerSlug))||(o.trigger==='category'&&o.triggerSlug&&cats.has(o.triggerSlug)))).filter((o,i,a)=>a.findIndex(x=>x.slug===o.slug)===i).slice(0,3),[offers,items]);// eslint-disable-line react-hooks/exhaustive-deps
   const chosen=shown.filter(o=>picked.includes(o.id));
-  const priced=items.filter(x=>x.price>0),unpriced=items.filter(x=>!(x.price>0));
-  const subtotal=priced.reduce((n,x)=>n+x.price*x.qty,0);const extras=chosen.reduce((n,o)=>n+o.price,0);
+    const subtotal=items.reduce((n,x)=>n+x.price*x.qty,0);const extras=chosen.reduce((n,o)=>n+o.price,0);
   const saved=chosen.reduce((n,o)=>n+(o.was?o.was-o.price:0),0);const total=subtotal+extras;
   const count=items.reduce((n,x)=>n+x.qty,0);
 
   const errors={name:d.name.trim().length<2?'Enter your full name':'',phone:!phoneOk(d.phone)?'Enter a Kenyan number, for example 0712 345 678':'',county:d.delivery_method==='delivery'&&!d.county?'Choose your county':'',area:d.delivery_method==='delivery'&&d.area.trim().length<2?'Enter your town or area':'',email:d.email&&!/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(d.email)?'Check your email address':''};
   const customer={name:d.name,phone:d.phone,email:d.email,delivery_method:d.delivery_method,area:[d.area.trim(),d.county&&d.county+' County'].filter(Boolean).join(', '),address:d.address,notes:d.notes};
   const valid=!Object.values(errors).some(Boolean);
-  const waText='Hello Weighing Scales Kenya, I would like to order:\n'+items.map((x,i)=>`${i+1}. ${x.name} x ${x.qty}${x.price>0?': '+ksh(x.price*x.qty):''}`).join('\n')+chosen.map(o=>`\n+ ${o.name}: ${ksh(o.price)}`).join('')+(total?`\nTotal: ${ksh(total)}`:'')+(d.name?`\nName: ${d.name}`:'')+(d.delivery_method==='pickup'?'\nI will pick up at River Road.':customer.area?`\nDeliver to: ${customer.area}${d.address?', '+d.address:''}`:'');
+  const waText='Hello Weighing Scales Kenya, I would like to order:\n'+items.map((x,i)=>`${i+1}. ${x.name} x ${x.qty}: ${ksh(x.price*x.qty)}`).join('\n')+chosen.map(o=>`\n+ ${o.name}: ${ksh(o.price)}`).join('')+(total?`\nTotal: ${ksh(total)}`:'')+(d.name?`\nName: ${d.name}`:'')+(d.delivery_method==='pickup'?'\nI will pick up at River Road.':customer.area?`\nDeliver to: ${customer.area}${d.address?', '+d.address:''}`:'');
 
   // Checkout via WhatsApp: save the order, then open the chat with it written out.
   async function viaWhatsapp(){setTouched(true);setError('');
     if(!valid){const first=document.querySelector('.co-field.has-error input, .co-field.has-error select') as HTMLElement|null;first?.focus();return}
-    if(!priced.length){window.open('https://wa.me/'+WA+'?text='+encodeURIComponent(waText),'_blank','noopener');return}
     const w=window.open('about:blank','_blank');setBusy(true);
-    try{const r=await fetch('/api/checkout/whatsapp/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:priced.map(x=>({slug:x.slug,qty:x.qty})),customer,upsells:chosen.map(o=>o.id)})});
+    try{const r=await fetch('/api/checkout/whatsapp/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:items.map(x=>({slug:x.slug,qty:x.qty})),customer,upsells:chosen.map(o=>o.id)})});
       const j=await r.json().catch(()=>({}));
       if(!r.ok||!j.url){w?.close();setError(j.error||'We could not save your order. Please try again.');setBusy(false);return}
       try{sessionStorage.setItem('magies-wa-order',JSON.stringify({reference:j.reference,url:j.url}))}catch{}
@@ -84,10 +82,9 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
 
   async function pay(e:React.FormEvent){e.preventDefault();if(payingRef.current||busy)return;setTouched(true);setError('');
     if(!valid){const first=document.querySelector('.co-field.has-error input, .co-field.has-error select') as HTMLElement|null;first?.focus();return}
-    if(!priced.length){setError('Your cart has no items with an online price. Please order on WhatsApp.');return}
     payingRef.current=true;setBusy(true);
     const release=()=>{payingRef.current=false;setBusy(false)};
-    const payload=JSON.stringify({items:priced.map(x=>({slug:x.slug,qty:x.qty})),customer,upsells:chosen.map(o=>o.id)});
+    const payload=JSON.stringify({items:items.map(x=>({slug:x.slug,qty:x.qty})),customer,upsells:chosen.map(o=>o.id)});
     let attempt=attemptRef.current;
     try{
       if(!attempt||attempt.payload!==payload){
@@ -163,13 +160,12 @@ export function Checkout({offers,catOf,ready}:{offers:Offer[];catOf:Record<strin
             {/* eslint-disable-next-line @next/next/no-img-element */}
             {x.image?<img src={brandedPhoto(x.image)} alt={x.name} width={56} height={56}/>:<span className="co-noimg"><StoreIcon name="box" size={22}/></span>}
             <div><Link href={'/product/'+x.slug+'/'}>{x.name}</Link><span className="co-qty"><button type="button" onClick={()=>setCartQty(x.slug,x.qty-1)} aria-label={'Reduce '+x.name}>-</button><b aria-live="polite">{x.qty}</b><button type="button" onClick={()=>setCartQty(x.slug,x.qty+1)} aria-label={'Increase '+x.name}>+</button><button type="button" className="co-rm" onClick={()=>removeFromCart(x.slug)}>Remove</button></span></div>
-            <strong>{x.price>0?ksh(x.price*x.qty):'Price on request'}</strong></li>)}
+            <strong>{ksh(x.price*x.qty)}</strong></li>)}
             {chosen.map(o=><li key={o.id} className="co-line-up"><span className="co-noimg"><StoreIcon name="check" size={20}/></span><div><span>{o.name}</span><small>Added offer</small></div><strong>{ksh(o.price)}</strong></li>)}
           </ul>
-          {unpriced.length>0&&<p className="co-note">Items marked "price on request" are not charged here. We confirm their price with you on WhatsApp.</p>}
           <dl className="co-totals"><div><dt>Subtotal</dt><dd>{ksh(subtotal+extras)}</dd></div>{saved>0&&<div className="co-save"><dt>You save today</dt><dd>{ksh(saved)}</dd></div>}<div><dt>{d.delivery_method==='pickup'?'Pickup at River Road':'Delivery'}</dt><dd>{d.delivery_method==='pickup'?'Free':'Confirmed by phone'}</dd></div><div className="co-total"><dt>Pay now</dt><dd>{ksh(total)}</dd></div></dl>
           {error&&<p className="co-error" role="alert">{error}</p>}
-          {paymentAttempt&&error&&!busy&&<p className="co-note"><Link href={'/checkout/complete/?reference='+encodeURIComponent(paymentAttempt.reference)}>Check payment status</Link>{paymentAttempt.accessCode&&paymentAttempt.payload===JSON.stringify({items:priced.map(x=>({slug:x.slug,qty:x.qty})),customer,upsells:chosen.map(o=>o.id)})&&<> · <a href={'https://checkout.paystack.com/'+paymentAttempt.accessCode}>Open secure Paystack checkout</a></>}</p>}
+          {paymentAttempt&&error&&!busy&&<p className="co-note"><Link href={'/checkout/complete/?reference='+encodeURIComponent(paymentAttempt.reference)}>Check payment status</Link>{paymentAttempt.accessCode&&paymentAttempt.payload===JSON.stringify({items:items.map(x=>({slug:x.slug,qty:x.qty})),customer,upsells:chosen.map(o=>o.id)})&&<> · <a href={'https://checkout.paystack.com/'+paymentAttempt.accessCode}>Open secure Paystack checkout</a></>}</p>}
           <button type="submit" className="co-btn-pay" disabled={busy||!ready||total<=0}>{busy?'Please wait...':<><StoreIcon name="secure" size={20}/>Pay now · {ksh(total)}</>}</button>
           {!ready&&<p className="co-note" role="status">Online payment is temporarily unavailable. Please check back or order via WhatsApp.</p>}
           {ready&&<p className="co-paywith">M-Pesa · Visa · Mastercard, processed by Paystack. We never see your PIN or card number.</p>}

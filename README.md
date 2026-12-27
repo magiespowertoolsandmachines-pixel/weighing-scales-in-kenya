@@ -34,7 +34,7 @@ insert into staff_members(user_id, role) select id, 'superadmin' from auth.users
 ```
 
 ## How products drive the site
-Capacity pages, industry pages, filters, comparison and the Scale Finder read each product's **Specifications**. Use these names in the admin: `Maximum capacity` (for example `300 kg`), `Readability`, `Scale type`, `Technology` (`Digital` or `Mechanical`), `Price computing` (`Yes`), `Power`, `Display`, `Units`. A price of `0` shows as "Call for price".
+Capacity pages, industry pages, filters, comparison and the Scale Finder read each product's **Specifications**. Use these names in the admin: `Maximum capacity` (for example `300 kg`), `Readability`, `Scale type`, `Technology` (`Digital` or `Mechanical`), `Price computing` (`Yes`), `Power`, `Display`, `Units`. A scale with a price of `0` stays hidden from the shop until you set one.
 
 ## Feeds
 `/sitemap.xml`, `/robots.txt`, `/llms.txt`, `/feeds/google-merchant.xml`

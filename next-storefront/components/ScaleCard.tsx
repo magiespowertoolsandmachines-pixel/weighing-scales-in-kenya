@@ -18,7 +18,7 @@ export function ScaleCard({p,eager=false}:{p:Lite;eager?:boolean}){
       <h3><Link href={href}>{p.name}</Link></h3>
       <p className="shop-price">{p.was?<del>{priceLabel(p.was)}</del>:null}<strong>{priceLabel(p.now)}</strong></p>
       <p className={'shop-stock'+(p.inStock?'':' shop-stock-ask')}><span/>{p.inStock?'In stock':'Ask for availability'}</p>
-      <div className="shop-card-actions">{p.now>0?<><BuyNow className="shop-btn" item={cartItem(p)}/><AddToCart item={cartItem(p)}/></>:<Link className="shop-btn" href={'/request-a-quote/?product='+p.slug} rel="nofollow" aria-label={'Get price for '+p.name}>Get price</Link>}
+      <div className="shop-card-actions"><BuyNow className="shop-btn" item={cartItem(p)}/><AddToCart item={cartItem(p)}/>
         <a className="shop-wa" href={productWhatsappLink({name:p.name,price:p.now,slug:p.slug,variantLabel:p.variant})} target="_blank" rel="noopener noreferrer" aria-label={'Order '+p.name+' on WhatsApp'}><StoreIcon name="chat" size={22}/></a></div>
     </div></article>;
 }
