@@ -162,3 +162,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .mg-top{position:relative}.mg-top:not(.mg-deals)::after{content:"";position:absolute;left:12px;right:12px;bottom:8px;height:3px;border-radius:3px;background:#ffd36b;transform:scaleX(0);transform-origin:left;transition:transform .2s ease-out}.mega-item:hover>.mg-top::after,.mega-item:focus-within>.mg-top::after{transform:scaleX(1)}
 .mg-all:hover>button,.mg-all>button:focus-visible{box-shadow:0 6px 16px #0b1f2255}.mega-item:hover>.mg-top.mg-deals{box-shadow:0 6px 16px #0b1f2255}.ws-nav a:focus-visible,.ws-nav button:focus-visible{outline-color:#ffd36b}.mm-toggle{transition:background-color .18s}.mm-toggle:hover{background:#cfe7e7}
 @media(hover:hover){.ws-logo:hover img{transform:scale(1.03)}}
+/* Product photos fill their frames: trimmed photo, soft tint instead of white space */
+.shop-card-media,.ws-types span,.mg-pick-img,.ws-slide-art,.pdp .ws-gal-main,.pdp .ws-thumbs button,.ws-qv-media{background:#e4f0f0}.shop-card-photo,.ws-types .ws-photo,.mg-pick-img img,.ws-slide-art img,.pdp .ws-gal-main .ws-photo,.pdp .ws-thumbs img,.ws-qv-media img{object-fit:cover;padding:0;mix-blend-mode:multiply}
+.ws-types a{padding:0 0 16px;overflow:hidden}.ws-types span{height:auto;aspect-ratio:1.18;overflow:hidden}.ws-types .ws-photo{object-fit:contain}.ws-types strong,.ws-types small{padding-inline:18px}.mg-pick-img{height:auto;aspect-ratio:1}
+@media(min-width:701px){.ws-slide-art{align-self:center;aspect-ratio:1;margin-block:22px}}
+@media(max-width:700px){.ws-slide-art{aspect-ratio:1.1}.ws-slide-art img{object-fit:contain}.ws-types span{height:auto}.ws-types a{padding:0 0 13px}.ws-types strong,.ws-types small{padding-inline:12px}}
+.ws-types span{aspect-ratio:1!important}.pdp-details,.info-main>*{grid-template-columns:minmax(0,1fr)}.pdp-details>*{min-width:0;overflow-wrap:break-word}

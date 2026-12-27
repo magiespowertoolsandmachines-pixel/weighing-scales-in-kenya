@@ -18,3 +18,7 @@ export function originalPhoto(segments){
   const path=joined.slice(0,-5);
   return SAFE.test(path)&&!path.includes('//')?HOST+BUCKET+path:null;
 }
+
+// Shop photos trimmed close to the scale, so they fill the cards. Google, the full-screen view and the feed keep the originals.
+const CARD=new Set(['acs-40-pole','acs-flat','analogue-kitchen-scale','constant-14192-682c','constant-14192-683c','constant-40kg-flat','constant-pocket-scales','constant-pole-scale','crane-300kg-black-close','crane-300kg-black','crane-500kg','crane-ocs-m','dt-580','dt-610','floor-scale-1-tonne','fuzion-bx200','hannson-dial-scale','kinlee-dt01','mini-crane-200kg-close','platform-300kg-guard','platform-300kg','platform-600kg','portable-hanging-scale-50kg-box','portable-hanging-scale-50kg','price-scale-banana','price-scale-tomato','sf-400-kitchen-scale','wireless-platform']);
+export function cardPhoto(src){const m=/^\/catalogue\/([a-z0-9-]+)\.webp$/.exec(String(src??''));return m&&CARD.has(m[1])?'/catalogue/card/'+m[1]+'.webp':brandedPhoto(src)}

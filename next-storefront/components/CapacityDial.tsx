@@ -1,7 +1,7 @@
 'use client';
 // The home page signature: slide to the weight you need and the dial, the count and the scales below follow.
 import {useMemo,useState} from 'react';import Link from 'next/link';import Image from 'next/image';
-import type {Lite} from '../lib/scales';type Pick5=Pick<Lite,'slug'|'name'|'kg'|'now'|'image'>;import {kgLabel} from '../lib/scales';import {priceLabel} from '../lib/contact.mjs';import {brandedPhoto} from '../lib/photo.mjs';
+import type {Lite} from '../lib/scales';type Pick5=Pick<Lite,'slug'|'name'|'kg'|'now'|'image'>;import {kgLabel} from '../lib/scales';import {priceLabel} from '../lib/contact.mjs';import {cardPhoto} from '../lib/photo.mjs';
 const STOPS=[.1,.3,.5,1,2,5,10,20,30,40,50,100,150,200,300,500,600,1000];
 export function CapacityDial({products}:{products:Pick5[]}){
   const [i,setI]=useState(8);const kg=STOPS[i];const angle=-120+i/(STOPS.length-1)*240;
@@ -12,5 +12,5 @@ export function CapacityDial({products}:{products:Pick5[]}){
     <label className="ws-dial-label" htmlFor="ws-load">What is the heaviest thing you weigh?</label>
     <output htmlFor="ws-load" className="ws-dial-out">{kgLabel(kg)}</output>
     <input id="ws-load" type="range" min={0} max={STOPS.length-1} step={1} value={i} onChange={e=>setI(Number(e.target.value))} aria-valuetext={kgLabel(kg)}/>
-    <ul className="ws-dial-list" aria-live="polite">{rows.slice(0,3).map(p=><li key={p.slug}><Link href={'/product/'+p.slug+'/'}>{p.image&&<Image src={brandedPhoto(p.image)} alt="" width={52} height={52}/>}<span><strong>{p.name}</strong><small>{priceLabel(p.now)}</small></span></Link></li>)}{!rows.length&&<li>No listed scale is rated this high. <Link href="/request-a-quote/">Ask us for one</Link></li>}</ul>
+    <ul className="ws-dial-list" aria-live="polite">{rows.slice(0,3).map(p=><li key={p.slug}><Link href={'/product/'+p.slug+'/'}>{p.image&&<Image src={cardPhoto(p.image)} alt="" width={52} height={52}/>}<span><strong>{p.name}</strong><small>{priceLabel(p.now)}</small></span></Link></li>)}{!rows.length&&<li>No listed scale is rated this high. <Link href="/request-a-quote/">Ask us for one</Link></li>}</ul>
     <Link className="ws-text" href="/scale-finder/">Answer a few questions for a closer match</Link></div>}

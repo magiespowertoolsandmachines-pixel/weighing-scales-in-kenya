@@ -1,5 +1,5 @@
 import Link from 'next/link';import Image from 'next/image';import {notFound} from 'next/navigation';import type {Metadata} from 'next';
-import {Catalogue} from './Catalogue';import {PageHead} from './PageHead';import {HelpStrip} from './HelpStrip';import {Faqs} from './Faqs';import {abs,itemListLd,clip} from '../lib/seo.mjs';import {redirectOr404} from '../lib/redirects';import {Pagination,paged,pagedMeta,PER_PAGE} from './Pagination';import {brandedPhoto} from '../lib/photo.mjs';import {lite,capacitiesOf} from '../lib/scales';
+import {Catalogue} from './Catalogue';import {PageHead} from './PageHead';import {HelpStrip} from './HelpStrip';import {Faqs} from './Faqs';import {abs,itemListLd,clip} from '../lib/seo.mjs';import {redirectOr404} from '../lib/redirects';import {Pagination,paged,pagedMeta,PER_PAGE} from './Pagination';import {cardPhoto} from '../lib/photo.mjs';import {lite,capacitiesOf} from '../lib/scales';
 import {loadBrands,brandList,categoryTree,loadCategories,loadProducts,newArrivals,productsInCategory,todaysDeals,type StoreProduct} from '../lib/store.mjs';
 // Shared renderers so /x/ and /x/page/N/ are both static, cached pages.
 export function pageParam(n:string){const v=Number(n);if(!Number.isInteger(v)||v<2)notFound();return v}
@@ -30,7 +30,7 @@ export async function CategoryPage({slug,page}:{slug:string;page:number}){const 
   const trail:[string,string?][]=[['Home','/'],['Categories','/categories/'],...(parent?[[parent.name,'/product-category/'+parent.slug+'/'] as [string,string]]:[]),[c.name]];
   return <><div className="ws-cathead"><PageHead trail={trail} title={<>{c.name}{sub(page)}</>} intro={page===1?c.description:undefined} extraLd={[itemListLd(c.name,'/product-category/'+c.slug+'/'+(page>1?'page/'+page+'/':''),paged(rows,page).items)]}>
       {(children.length>0||caps.length>1)&&<nav className="ws-chips" aria-label="Narrow this range">{children.map(k=><Link key={k.slug} href={'/product-category/'+k.slug+'/'}>{k.name}</Link>)}{caps.length>1&&caps.map(x=><Link key={x.slug} href={'/capacity/'+x.slug+'/'}>{x.label}</Link>)}</nav>}</PageHead>
-    {pics.length>0&&<div className="ws-cathead-pics" aria-hidden="true">{pics.map(r=><Image key={r.slug} src={brandedPhoto(r.image!)} alt="" width={210} height={210}/>)}</div>}</div>
+    {pics.length>0&&<div className="ws-cathead-pics" aria-hidden="true">{pics.map(r=><Image key={r.slug} src={cardPhoto(r.image!)} alt="" width={210} height={210}/>)}</div>}</div>
     <List rows={rows} base={'/product-category/'+slug+'/'} page={page} hideCat={!children.length}/>
     {page===1&&<Faqs rows={faqs} title={'About '+c.name.toLowerCase()}/>}
     {related.length>0&&<nav className="ws-chips" aria-label="Related categories"><span>Related types</span>{related.map(k=><Link key={k.slug} href={'/product-category/'+k.slug+'/'}>{k.name}</Link>)}</nav>}
