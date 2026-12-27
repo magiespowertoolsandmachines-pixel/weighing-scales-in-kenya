@@ -91,3 +91,4 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .ws-faqs+.ws-chips,.ws-cat+.ws-chips{margin-top:38px}
 .ws-dialog{max-height:94dvh;overflow:auto}.ws-qv .ws-row{margin-top:14px;padding-bottom:4px}.ws-qv-media{align-self:start}
 .info-wa{background:var(--wa)!important;color:#fff!important}.co-field select{width:100%;border:1.5px solid #9fb3b8;border-radius:10px;min-height:48px;padding:9px 12px;background:#fff;font-size:16px}.co-field.has-error select{border-color:var(--red)}
+@media(max-width:700px){.ws-bar p{white-space:nowrap}.ws-sort{min-width:0}.ws-sort select{max-width:44vw;min-width:0}}
