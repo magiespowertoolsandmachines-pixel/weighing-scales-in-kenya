@@ -3,6 +3,10 @@ const ksh=(n:number)=>'KSh '+n.toLocaleString('en-KE');
 export const faqs=(prices:number[]):[string,string][]=>[
   ['Which weighing scale is right for me?','Start with your heaviest load, then add about a quarter for safety. Counter scales suit shops, platform scales suit sacks, and hook scales suit loads you can lift. The Scale Finder on this site does the matching for you.'],
   ['How much is a weighing scale in Kenya?','It depends on the type and capacity.'+(prices.length?` Prices on this site run from ${ksh(Math.min(...prices))} to ${ksh(Math.max(...prices))}.`:'')+' Open any product to see its price today.'],
+  ['What types of weighing scales are there?','The common types are price computing, platform, floor, crane, hanging, kitchen, pocket and body weight scales. Each works with numbers on a screen or with a dial.'],
+  ['How do I check whether a weighing scale is accurate?','Put it on a hard, level surface and let it settle at zero. Weigh an item whose weight you know three times. The readings should match each other and the known weight.'],
+  ['Is a digital or mechanical scale better for a small business?','Digital suits most shops, because it can work out the price and show the total. A mechanical scale is a good backup where there is no power.'],
+  ['Where can I buy a weighing scale in Nairobi?','Visit us at Shop 1, Spiral Heights Towers Guest House, River Road, or order here for delivery to any county.'],
   ['Why do some scales say Call for price?','The price of those models has not been confirmed online yet. Tap Get price or WhatsApp us and we will send you the current price.'],
   ['Do you deliver outside Nairobi?','Yes. We send orders to every county by G4S courier, usually in 1 to 3 working days. You pay the courier fee, which starts from KSh 1,000. We confirm it before we dispatch.'],
   ['Is delivery free in Nairobi?','Delivery is free within Nairobi CBD. For the rest of Nairobi we use Bolt or Uber, and you pay that fee.'],
