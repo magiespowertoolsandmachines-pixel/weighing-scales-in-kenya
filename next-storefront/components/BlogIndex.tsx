@@ -2,7 +2,7 @@ import Link from './HoverLink';
 import Image from 'next/image';
 import {loadDirectory,routeFor,type Page} from '../lib/content.mjs';
 import {Crumbs} from './Crumbs';import {Pagination} from './Pagination';
-import {guideCover} from '../lib/guides.mjs';import {StoreIcon} from './StoreIcon';
+import {brandedPhoto} from '../lib/photo.mjs';import {guideCover} from '../lib/guides.mjs';import {StoreIcon} from './StoreIcon';
 import {abs,breadcrumbLd,ldJson} from '../lib/seo.mjs';
 // Blog index: a featured latest post, a card grid and crawlable pagination (/blog/page/2/).
 export const BLOG_PER_PAGE=12;
@@ -18,7 +18,7 @@ export async function loadBlogPosts():Promise<Post[]>{
 }
 
 function Cover({p,sizes,priority=false}:{p:Post;sizes:string;priority?:boolean}){
-  const c=guideCover(p);return c?<Image src={c.src} alt={c.alt} fill sizes={sizes} className="blog-cover-img" priority={priority}/>
+  const c=guideCover(p);return c?<Image src={brandedPhoto(c.src)} alt={c.alt} fill sizes={sizes} className="blog-cover-img" priority={priority}/>
     :<span className="blog-cover-ph" aria-hidden="true"><StoreIcon name="scale" size={44}/></span>;
 }
 function Meta({p}:{p:Post}){return <p className="blog-meta">{dateOf(p)&&<time dateTime={p.published_at||p.modified_at||undefined}>{dateOf(p)}</time>}<span>{minutes(p)} min read</span>{p.author_name&&<span>{p.author_name}</span>}</p>}

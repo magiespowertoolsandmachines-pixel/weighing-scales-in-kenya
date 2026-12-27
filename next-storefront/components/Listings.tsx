@@ -1,3 +1,4 @@
+import {CATEGORY_TEXT} from '../lib/category-text';import {RichText,richBlocks} from './RichText';import {RelatedGuides} from './RelatedGuides';import {autoLink} from '../lib/autolink.mjs';import {loadLinkTargets} from '../lib/linking.mjs';
 import Link from './HoverLink';import {Photo} from './Photo';import {notFound} from 'next/navigation';import type {Metadata} from 'next';
 import {Catalogue} from './Catalogue';import {PageHead} from './PageHead';import {HelpStrip} from './HelpStrip';import {Faqs} from './Faqs';import {abs,itemListLd,clip} from '../lib/seo.mjs';import {redirectOr404} from '../lib/redirects';import {Pagination,paged,pagedMeta,PER_PAGE} from './Pagination';import {lite,capacitiesOf} from '../lib/scales';
 import {loadBrands,brandList,categoryTree,loadCategories,loadProducts,newArrivals,productsInCategory,todaysDeals,type StoreProduct} from '../lib/store.mjs';
@@ -9,7 +10,7 @@ const ksh=(n:number)=>'KSh '+Math.round(n).toLocaleString('en-KE');
 const sorted=(rows:StoreProduct[])=>[...rows].sort((a,b)=>Number(b.featured)-Number(a.featured)||(a.salePrice??a.price)-(b.salePrice??b.price));
 function List({rows,base,page,hideCat=false}:{rows:StoreProduct[];base:string;page:number;hideCat?:boolean}){const p=paged(rows,page);return <Catalogue products={rows.map(lite)} from={(p.page-1)*PER_PAGE} size={PER_PAGE} hideCat={hideCat} pager={<Pagination base={base} page={p.page} pages={p.pages} total={rows.length}/>}/>}
 const sub=(page:number)=>page>1?<small>, page {page}</small>:null;
-export function shopMeta(page:number):Metadata{return pagedMeta('/shop/',page,'Shop All Weighing Scales in Kenya: Filter and Compare','Every weighing scale in our Nairobi shop on one page. Filter by capacity, brand, type, power and budget, then order with M-Pesa and countrywide delivery.')}
+export function shopMeta(page:number):Metadata{return pagedMeta('/shop/',page,'Weighing Scales for Sale in Kenya: All Models and Filters','Every weighing scale in our Nairobi shop on one page. Filter by capacity, brand, type, power and budget, then order with M-Pesa and countrywide delivery.')}
 export async function ShopPage({page}:{page:number}){const [products,cats]=await Promise.all([loadProducts(),loadCategories()]);guard(products.length,page);const rows=sorted(products);const tree=categoryTree(cats).filter(c=>productsInCategory(products,cats,c.slug).length);
   return <><PageHead trail={[['Home','/'],['Shop']]} title={<>All weighing scales{sub(page)}</>} intro={page===1?'Every scale we sell, from pocket models to 2 tonne floor scales. Use the filters to narrow the list to your load and budget.':undefined} extraLd={[itemListLd('All weighing scales','/shop/'+(page>1?'page/'+page+'/':''),paged(rows,page).items)]}><nav className="ws-chips" aria-label="Types">{tree.map(c=><Link key={c.slug} href={'/product-category/'+c.slug+'/'}>{c.name}</Link>)}</nav></PageHead><List rows={rows} base="/shop/" page={page}/><HelpStrip/></>}
 const special={
@@ -33,7 +34,9 @@ export async function CategoryPage({slug,page}:{slug:string;page:number}){const 
       {(children.length>0||caps.length>1)&&<nav className="ws-chips" aria-label="Narrow this range">{children.map(k=><Link key={k.slug} href={'/product-category/'+k.slug+'/'}>{k.name}</Link>)}{caps.length>1&&caps.map(x=><Link key={x.slug} href={'/capacity/'+x.slug+'/'}>{x.label}</Link>)}</nav>}</PageHead>
     {pics.length>0&&<div className="ws-cathead-pics" aria-hidden="true">{pics.map(r=><Photo key={r.slug} src={r.image!} alt="" sizes="210px" width={210} height={210}/>)}</div>}</div>
     <List rows={rows} base={'/product-category/'+slug+'/'} page={page} hideCat={!children.length}/>
+    {page===1&&CATEGORY_TEXT[slug]&&<section className="pdp-details cat-text"><RichText blocks={autoLink(richBlocks(CATEGORY_TEXT[slug]),await loadLinkTargets(),{max:4,exclude:['/product-category/'+slug+'/']})}/></section>}
     {page===1&&<Faqs ld rows={faqs} title={'About '+c.name.toLowerCase()}/>}
+    {page===1&&<RelatedGuides about={c.name+'|'+c.description}/>}
     {related.length>0&&<nav className="ws-chips" aria-label="Related categories"><span>Related types</span>{related.map(k=><Link key={k.slug} href={'/product-category/'+k.slug+'/'}>{k.name}</Link>)}</nav>}
     <HelpStrip title={'Need help with '+c.name.toLowerCase()+'?'} message={'Hello Weighing Scales Kenya, I need help choosing '+c.name.toLowerCase()+'.'}/></>}
 

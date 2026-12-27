@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import sharp from 'sharp';
-import {brandedPhoto,cardSet,originalPhoto,thumbPhoto} from '../lib/photo.mjs';import {addWatermark,trimCard} from '../lib/watermark.mjs';import {buildMerchantFeed,feedItem} from '../lib/merchant-feed.mjs';
+import {brandedPhoto,cardSet,originalCard,originalPhoto,thumbPhoto} from '../lib/photo.mjs';import {addWatermark,trimCard} from '../lib/watermark.mjs';import {buildMerchantFeed,feedItem} from '../lib/merchant-feed.mjs';
 const base='https://ufubyejxybgjfoifqqfz.supabase.co/storage/v1/object/public/product-images/';
 test('product photos get a shop address that leads back to the same original',()=>{
   for(const p of ['maggies/saw-1.jpg','total/drill.webp','a1.PNG']){const b=brandedPhoto(base+p);assert.ok(b.startsWith('/photos/'));assert.equal(originalPhoto(b.split('/').slice(2)),base+p)}
@@ -30,4 +30,9 @@ test('one photo never stands for two products in the feed, and heavy scales leav
   const base={name:'A',price:100,salePrice:null,stock:1,images:['/a.webp'],image:'/a.webp',specs:[],features:[],description:'',shortDescription:'',brand:'',gtin:'',mpn:''};
   const list=[{...base,id:'1',slug:'a',category:{slug:'floor-scales',name:'Floor'}},{...base,id:'2',slug:'b',price:200,category:null},{...base,id:'3',slug:'c',image:'/c.webp',category:null}];
   const {xml,count}=buildMerchantFeed(list,{site:'https://x.test',title:'T'});assert.equal(count,2);assert.ok(xml.includes('/product/a/')&&!xml.includes('/product/b/'));assert.equal(xml.match(/<g:shipping>/g).length,1);
+});
+
+test('a photo uploaded in the admin gets the logo card straight away, and Google still gets the original',()=>{
+  const src=base+'3f2a9c1e-1111-4222-8333-944455556666.jpg';const s=cardSet(src);assert.ok(s.srcSet.split(', ').every(x=>x.startsWith('/photos/card-v2/')));assert.equal(originalCard(s.src.split('/').slice(2)),src);
+  assert.equal(cardSet(base+'blog/pic.jpg').srcSet,'');assert.ok(cardSet(base+'blog/pic.jpg').src.startsWith('/photos/v3/'));
 });

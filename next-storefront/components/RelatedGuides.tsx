@@ -1,0 +1,4 @@
+import Image from 'next/image';import Link from './HoverLink';import {loadGuides,pickGuides} from '../lib/linking.mjs';import {routeFor} from '../lib/content.mjs';import {guideCover} from '../lib/guides.mjs';import {brandedPhoto} from '../lib/photo.mjs';
+/** Guides chosen by the link engine for this product, type, size or industry. */
+export async function RelatedGuides({about,title='Helpful guides'}:{about:string;title?:string}){const list=pickGuides(about,await loadGuides().catch(()=>[]));if(!list.length)return null;
+  return <section className="ws-section"><div className="ws-head"><h2>{title}</h2><Link href="/blog/">All guides</Link></div><div className="rg-grid">{list.map(g=>{const c=guideCover(g);return <Link key={g.slug} href={routeFor(g)!}>{c&&<Image src={brandedPhoto(c.src)} alt="" width={400} height={225} sizes="(max-width: 700px) 92vw, 380px" className="guide-thumb"/>}<h3>{g.title}</h3>{g.summary&&<p>{g.summary}</p>}</Link>})}</div></section>}

@@ -1,11 +1,11 @@
-import {Crumbs} from './Crumbs';import Link from 'next/link';import Image from 'next/image';import {guideCover} from '../lib/guides.mjs';import {type Page,routeFor,safeFaqs} from '../lib/content.mjs';import {Faqs} from './Faqs';import {ShopMap} from './ShopMap';import {RichText,richBlocks} from './RichText';import {autoLink,type LinkTarget} from '../lib/autolink.mjs';import {abs,breadcrumbLd,clip,ldJson} from '../lib/seo.mjs';
+import {Crumbs} from './Crumbs';import Link from 'next/link';import Image from 'next/image';import {guideCover} from '../lib/guides.mjs';import {type Page,routeFor,safeFaqs} from '../lib/content.mjs';import {Faqs} from './Faqs';import {ShopMap} from './ShopMap';import {RichText,richBlocks} from './RichText';import {LINK_LIMITS} from '../lib/link-limits';import {brandedPhoto} from '../lib/photo.mjs';import {autoLink,type LinkTarget} from '../lib/autolink.mjs';import {abs,breadcrumbLd,clip,ldJson} from '../lib/seo.mjs';
 const HUBS:Record<string,string>={blog:'Blog','knowledge-centre':'Knowledge centre',glossary:'Glossary',resources:'Resources','store-locations':'Store locations',manuals:'Manuals','manuals-datasheets':'Manuals & data sheets'};
 const PAGE_TYPE:Record<string,string>={about:'AboutPage',contact:'ContactPage','store-locations':'ContactPage'};
 // Each glossary heading and the text under it, as defined terms.
 function termsLd(body:string){const at=abs('/glossary/');return {'@context':'https://schema.org','@type':'DefinedTermSet','@id':at+'#terms',name:'Weighing scale terms',url:at,hasDefinedTerm:body.split(/^## /m).slice(1).map(s=>{const [name,...rest]=s.split('\n');return {'@type':'DefinedTerm',name:name.trim(),description:clip(rest.join(' '),300),inDefinedTermSet:at+'#terms'}})}}
 // Content pages and blog posts: Markdown from the admin rich-text editor (same renderer as product pages).
 export function ContentArticle({page,links,related=[]}:{page:Page;links?:LinkTarget[];related?:Page[]}){
-  const path0=routeFor(page)??'/'+page.slug+'/';const blocks=links?.length?autoLink(richBlocks(page.body),links,{max:8,exclude:[path0],avoid:[page.title]}):richBlocks(page.body),headings=blocks.filter(b=>b.kind==='h2'||b.kind==='h3');
+  const path0=routeFor(page)??'/'+page.slug+'/';const blocks=links?.length?autoLink(richBlocks(page.body),links,{max:LINK_LIMITS.guide,exclude:[path0],avoid:[page.title]}):richBlocks(page.body),headings=blocks.filter(b=>b.kind==='h2'||b.kind==='h3');
   const path=routeFor(page)??'/'+page.slug+'/';const parts=path.split('/').filter(Boolean);const hub=parts.length===2?parts[0]:null;
   const trail:[string,string?][]=[['Home','/'],...(hub?[[HUBS[hub]??hub,'/'+hub+'/'] as [string,string]]:[]),[page.title]];
   const isPost=Boolean(hub)&&['blog','article'].includes(String(page.content_type??''));
@@ -16,7 +16,7 @@ export function ContentArticle({page,links,related=[]}:{page:Page;links?:LinkTar
     <script type="application/ld+json" dangerouslySetInnerHTML={ldJson([main,breadcrumbLd(trail),...(page.slug==='glossary'?[termsLd(page.body)]:[])])}/>
     <Crumbs trail={trail}/>
     <h1 className="guide-title text-3xl sm:text-4xl font-extrabold">{page.title}</h1>
-    {cover&&<div className="guide-cover"><Image src={cover.src} alt={cover.alt} fill sizes="(max-width: 900px) 94vw, 760px" priority/></div>}
+    {cover&&<div className="guide-cover"><Image src={brandedPhoto(cover.src)} alt={cover.alt} fill sizes="(max-width: 900px) 94vw, 760px" priority/></div>}
     {page.author_name&&<p>By {page.author_name}</p>}{page.modified_at&&<p className="text-sm">Updated <time dateTime={page.modified_at}>{page.modified_at.slice(0,10)}</time></p>}
     {first&&<div className="quick-answer"><strong>Quick answer</strong><RichText blocks={[first]}/></div>}
     {headings.length>7&&<nav aria-label="On this page" className="rounded-xl border border-slate-200 dark:border-slate-700 p-4"><strong>On this page</strong>{headings.map(b=><a key={b.id} href={'#'+b.id} className="block underline py-1">{b.text?.replace(/[*_`]/g,'')}</a>)}</nav>}
