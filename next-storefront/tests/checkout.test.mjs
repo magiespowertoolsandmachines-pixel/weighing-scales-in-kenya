@@ -25,3 +25,5 @@ test('an exact live payment is recorded as paid',async()=>{const c=network();con
 test('a wrong amount is never marked paid and is flagged',async()=>{const c=network({tx:{amount:100}});const r=await verifyAndRecord(REF);assert.equal(r.state,'pending');assert.equal(r.mismatch,true);assert.ok(!recorded(c))});
 test('test payments never mark an order paid',async()=>{keys({sk:'sk_test_abc',pk:'pk_test_abc'});const c=network({tx:{domain:'test'}});assert.equal((await verifyAndRecord(REF)).state,'pending');assert.ok(!recorded(c))});
 test('a payment that could not be saved stays pending so the webhook retries',async()=>{network({rpcStatus:500});const r=await verifyAndRecord(REF);assert.equal(r.state,'pending');assert.ok(!r.mismatch)});
+
+test('a publishable database key keeps online payment off',()=>{for(const db of ['','sb_publishable_x','eyJhbGciOiJIUzI1NiJ9.'+Buffer.from('{"role":"anon"}').toString('base64url')+'.x']){keys({db});assert.equal(checkoutReady(),false,db);assert.equal(popupReady(),false)}keys({db:'eyJhbGciOiJIUzI1NiJ9.'+Buffer.from('{"role":"service_role"}').toString('base64url')+'.x'});assert.equal(checkoutReady(),true);keys()});

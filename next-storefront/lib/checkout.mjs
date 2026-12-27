@@ -13,10 +13,15 @@ export class CheckoutError extends Error{}
 const env=()=>process.env;
 const secretKey=()=>String(env().PAYSTACK_SECRET_KEY||'').trim();
 const publicKey=()=>String(env().PAYSTACK_PUBLIC_KEY||'').trim();
-const serviceKey=()=>env().SUPABASE_SERVICE_ROLE_KEY||env().SUPABASE_SECRET_KEY||'';
-export function checkoutReady(){return /^sk_(live|test)_[A-Za-z0-9]+$/.test(secretKey())}
+// Only a secret key can read and confirm orders. A publishable key pasted here by mistake counts as missing.
+const isSecret=k=>/^sb_secret_/.test(k)||(k.startsWith('eyJ')&&(()=>{try{return JSON.parse(Buffer.from(k.split('.')[1],'base64url').toString()).role==='service_role'}catch{return false}})());
+let warned=false;
+const serviceKey=()=>{const all=[env().SUPABASE_SERVICE_ROLE_KEY,env().SUPABASE_SECRET_KEY].map(k=>String(k||'').trim());const good=all.find(isSecret);if(!good&&!warned){warned=true;console.error('[checkout] SUPABASE_SERVICE_ROLE_KEY '+(all.some(Boolean)?'is not a secret key (it must start with sb_secret_)':'is not set')+': online payment is switched off')}return good||''};
+const paystackReady=()=>/^sk_(live|test)_[A-Za-z0-9]+$/.test(secretKey());
+/** Online payment needs the Paystack key and the key that confirms orders, so nobody pays for an order we cannot mark as paid. */
+export function checkoutReady(){return paystackReady()&&!!serviceKey()}
 /** The direct popup also needs a public key in the same mode and the key that reads orders. Without them checkout uses startPayment. */
-export function popupReady(){return checkoutReady()&&/^pk_(live|test)_[A-Za-z0-9]+$/.test(publicKey())&&secretKey().split('_')[1]===publicKey().split('_')[1]&&!!serviceKey()}
+export function popupReady(){return checkoutReady()&&/^pk_(live|test)_[A-Za-z0-9]+$/.test(publicKey())&&secretKey().split('_')[1]===publicKey().split('_')[1]}
 export function siteOrigin(){return (env().SITE_URL||SITE).replace(/\/$/,'')}
 
 async function rpc(name,args,key){
@@ -123,7 +128,7 @@ export async function verifyAndRecord(reference){
 
 /** Check the x-paystack-signature header of a webhook. */
 export function validSignature(raw,signature){
-  if(!checkoutReady()||!signature)return false;
+  if(!paystackReady()||!signature)return false;
   const expected=crypto.createHmac('sha512',secretKey()).update(raw).digest('hex');
   const a=Buffer.from(expected),b=Buffer.from(String(signature));
   return a.length===b.length&&crypto.timingSafeEqual(a,b);
