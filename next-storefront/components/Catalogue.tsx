@@ -2,7 +2,7 @@
 // Product list with filters. The first page is in the HTML for Google; filters live in the address fragment (#),
 // so filter combinations never create extra pages for search engines to crawl.
 import {useEffect,useMemo,useRef,useState} from 'react';
-import type {Lite} from '../lib/scales';import {kgLabel} from '../lib/scales';import {ScaleCard} from './ScaleCard';import {Pager} from './Pager';import {StoreIcon} from './StoreIcon';
+import type {Lite} from '../lib/scales';import {kgLabel} from '../lib/scales';import {ScaleCard} from './ScaleCard';import {Pager} from './Pager';import {CARD_SIZES} from './Photo';import {fetchPhoto} from './PhotoWarmer';import {cardSet} from '../lib/photo.mjs';import {StoreIcon} from './StoreIcon';
 type F={cat:string[];brand:string[];cap:string[];tech:string[];power:string[];feat:string[];min:string;max:string;sort:string;view:string;page:string};
 const blank:F={cat:[],brand:[],cap:[],tech:[],power:[],feat:[],min:'',max:'',sort:'',view:'',page:''};
 const BANDS:[string,string,(k:number)=>boolean][]=[['0-1','Up to 1kg',k=>k<=1],['1-20','Over 1kg to 20kg',k=>k>1&&k<=20],['20-50','Over 20kg to 50kg',k=>k>20&&k<=50],['50-200','Over 50kg to 200kg',k=>k>50&&k<=200],['200-600','Over 200kg to 600kg',k=>k>200&&k<=600],['600+','Over 600kg',k=>k>600]];
@@ -23,6 +23,9 @@ export function Catalogue({products,from=0,size=12,hideCat=false,pager}:{product
   // Lists with their own page addresses use those until a filter or sort is on; everything else is paged here.
   const local=custom||!pager;const pages=Math.max(1,Math.ceil(rows.length/size)),at=Math.min(pages,Math.max(1,Number(f.page)||1));const go=(n:number)=>{set({page:n>1?String(n):''});top.current?.scrollIntoView({block:'start',behavior:'smooth'})};
   const shown=local?rows.slice((at-1)*size,at*size):products.slice(from,from+size);
+  // Photos of the next page are fetched quietly, so changing page shows them at once.
+  const nextUp=(local?rows.slice(at*size,(at+1)*size):products.slice(from+size,from+size*2)).map(p=>p.image).filter(Boolean).join('|');
+  useEffect(()=>{if(!nextUp||(navigator as unknown as {connection?:{saveData?:boolean}}).connection?.saveData)return;const t=setTimeout(()=>nextUp.split('|').forEach(src=>{const s=cardSet(src);fetchPhoto(s.srcSet,s.src,CARD_SIZES)}),1500);return()=>clearTimeout(t)},[nextUp]);
   const options=(k:'cat'|'brand'|'tech'|'power',get:(p:Lite)=>string,label=(v:string,p:Lite)=>v)=>{const m=new Map<string,{label:string;n:number}>();for(const p of products){const v=get(p);if(!v)continue;const e=m.get(v)??{label:label(v,p),n:0};if(test(p,k))e.n++;m.set(v,e)}return [...m.entries()].sort((a,b)=>a[1].label.localeCompare(b[1].label))};
   const group=(k:typeof lists[number],title:string,opts:[string,{label:string;n:number}][])=>opts.length<2&&!f[k].length?null:<fieldset><legend>{title}</legend>{opts.map(([v,o])=><label key={v} className={o.n?'':'is-zero'}><input type="checkbox" checked={f[k].includes(v)} onChange={()=>flip(k,v)}/><span>{o.label}</span><small>{o.n}</small></label>)}</fieldset>;
   const caps=BANDS.filter(b=>products.some(p=>p.kg!=null&&b[2](p.kg))).map(b=>[b[0],{label:b[1],n:products.filter(p=>test(p,'cap')&&p.kg!=null&&b[2](p.kg)).length}] as [string,{label:string;n:number}]);

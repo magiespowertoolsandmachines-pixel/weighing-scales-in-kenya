@@ -1,5 +1,5 @@
 'use client';
-import {useState} from 'react';import Link from './HoverLink';import {Photo} from './Photo';
+import {useState} from 'react';import Link from './HoverLink';import {CARD_SIZES,MAIN_SIZES,Photo} from './Photo';import {fetchPhoto} from './PhotoWarmer';import {cardSet} from '../lib/photo.mjs';
 import type {Lite} from '../lib/scales';import {priceLabel,productWhatsappLink} from '../lib/contact.mjs';
 import {toggleList,useList} from '../lib/lists';import {StoreIcon} from './StoreIcon';import {AddToCart,BuyNow} from './Cart';
 export const cartItem=(p:Lite)=>({slug:p.slug,name:p.name,price:p.now,image:p.image});
@@ -8,10 +8,12 @@ export function CompareButton({slug,name,full=false}:{slug:string;name:string;fu
 /** Product card in the Magies Power Tools style: double teal frame, centred text, Buy now, cart and WhatsApp. */
 export function ScaleCard({p,eager=false}:{p:Lite;eager?:boolean}){
   const href='/product/'+p.slug+'/';
-  return <article className="shop-card ws-mcard">
+  // Pointing at or touching a card fetches the large photo, so the product page opens with it ready.
+  const ahead=()=>{if(p.image){const s=cardSet(p.image);fetchPhoto(s.srcSet,s.src,MAIN_SIZES)}};
+  return <article className="shop-card ws-mcard" onMouseEnter={ahead} onTouchStart={ahead}>
     <div className="shop-card-frame"><Link href={href} className="shop-card-media" aria-label={'View '+p.name}>
       {p.best?<span className="shop-ribbon">Bestseller</span>:p.isNew?<span className="shop-ribbon is-new">New</span>:null}{p.percent?<span className="shop-badge">−{p.percent}%</span>:null}
-      {p.image?<Photo src={p.image} alt={p.alt} sizes="(max-width: 640px) 48vw, (max-width: 900px) 32vw, 320px" eager={eager} className="shop-card-photo"/>:<span className="shop-card-noimage"><StoreIcon name="scale" size={40}/>Photo coming soon</span>}</Link>
+      {p.image?<Photo src={p.image} alt={p.alt} sizes={CARD_SIZES} eager={eager} className="shop-card-photo"/>:<span className="shop-card-noimage"><StoreIcon name="scale" size={40}/>Photo coming soon</span>}</Link>
       <div className="ws-mcard-tools"><WishButton slug={p.slug} name={p.name}/><CompareButton slug={p.slug} name={p.name}/><button type="button" className="ws-round ws-quick" aria-label={'Quick view of '+p.name} onClick={()=>window.dispatchEvent(new CustomEvent('wsk-quick',{detail:p}))}><StoreIcon name="view" size={19}/></button></div></div>
     <div className="shop-card-body">
       <span className="shop-card-cat">{p.cat||p.brand}</span>

@@ -23,6 +23,8 @@ const productLd:Record<string,unknown>={'@context':'https://schema.org','@type':
   ...(p.specs.length?{additionalProperty:p.specs.slice(0,20).map(([k,v])=>({'@type':'PropertyValue',name:k,value:v}))}:{}),
   ...(p.family&&family.length?{isVariantOf:{'@id':abs('/product/'+[p,...family].sort((a,b)=>a.slug.localeCompare(b.slug))[0].slug+'/')+'#group'}}:{})};
 const groupLd=p.family&&family.length?{'@context':'https://schema.org','@type':'ProductGroup','@id':abs('/product/'+[p,...family].sort((a,b)=>a.slug.localeCompare(b.slug))[0].slug+'/')+'#group',name:p.family,productGroupID:p.family.toLowerCase().replace(/[^a-z0-9]+/g,'-'),brand:p.brand?{'@type':'Brand',name:p.brand}:undefined,variesBy:'https://schema.org/additionalProperty',hasVariant:[p,...family].map(v=>({'@type':'Product',url:abs('/product/'+v.slug+'/'),name:v.name,sku:listingSku(v.sku)}))}:null;
+// The part of the name before the first comma reads better in headings.
+const short=p.name.split(',')[0].trim();
 const crumbs:[string,string?][]=[['Home','/'],...(parentCat?[[parentCat.name,'/product-category/'+parentCat.slug+'/'] as [string,string]]:[]),...(p.category?[[p.category.name,'/product-category/'+p.category.slug+'/'] as [string,string]]:[['Shop','/shop/'] as [string,string]]),[p.name]];
 const ld=[breadcrumbLd(crumbs),...(offer||reviews.length?[productLd]:[]),...(groupLd&&offer?[groupLd]:[])];
 const facts:[string,string][]=([['Capacity',L.cap],['Readability',L.read],['Display',L.display],['Power',L.power]] as [string,string][]).filter(x=>x[1]);
@@ -43,12 +45,13 @@ return <><script type="application/ld+json" dangerouslySetInnerHTML={ldJson(ld)}
       <div className="pdp-promises">{storePromises.slice(0,3).map(x=><div key={x.title}><StoreIcon name={x.icon} size={20}/><span><strong>{x.title}</strong><small>{x.text}</small></span></div>)}</div>
       <ShareLinks name={p.name} url={url}/></div></article>
   <section className="pdp-details">
-    <h2>Product description</h2><RichText blocks={blocks} altFallback={p.name}/>
+    <h2>About the {short}</h2><RichText blocks={blocks} altFallback={p.name}/>
     {p.features.length>0&&<><h2>Key features</h2><ul className="pdp-uses">{p.features.map(f=><li key={f}>{f}</li>)}</ul></>}
     {table.length>0&&<><h2>Technical specifications</h2><table className="pdp-specs"><tbody>{table.map(([k,v])=><tr key={k}><th scope="row">{k}</th><td>{v}</td></tr>)}</tbody></table><p className="ws-dim">We list only details shown on the scale, its box or by the supplier. Need something else? <Link href="/contact/">Ask us</Link>.</p></>}
-    {p.applications.length>0&&<><h2>Applications</h2><ul className="pdp-uses">{p.applications.map(a=><li key={a}>{a}</li>)}</ul></>}
+    {p.applications.length>0&&<><h2>Where to use it</h2><ul className="pdp-uses">{p.applications.map(a=><li key={a}>{a}</li>)}</ul></>}
     <h2>Warranty</h2><p>{p.warranty||'Ask us about warranty for this model before you buy. If it applies, the period is written on your receipt.'} <Link href="/warranty-policy/">Warranty policy</Link></p>
-    <h2>Delivery and payment</h2><p>{p.delivery||`Free delivery in Nairobi CBD. Rest of Nairobi by Bolt or Uber, other counties by G4S in 1 to 3 working days, from KSh 1,000. Free pickup at our River Road shop, ${storeContact.hours}. Pay by M-Pesa or card.`} <Link href="/delivery-payments/">Delivery details</Link></p>
+    <h2>{short} price in Kenya</h2>{price>0&&<p>The price is <strong>{priceLabel(price)}</strong>{p.salePrice!=null&&p.salePrice<p.price?`, down from ${priceLabel(p.price)}`:''}. Delivery outside Nairobi CBD is paid separately. Buying several? <Link href="/request-a-quote/">Ask for a quote</Link>.</p>}
+    <h3>Delivery and payment</h3><p>{p.delivery||`Free delivery in Nairobi CBD. Rest of Nairobi by Bolt or Uber, other counties by G4S in 1 to 3 working days, from KSh 1,000. Free pickup at our River Road shop, ${storeContact.hours}. Pay by M-Pesa or card.`} <Link href="/delivery-payments/">Delivery details</Link></p>
     <p>Wrong or faulty item? Tell us within 7 days. <Link href="/returns-refunds/">Returns policy</Link></p>
     {p.manualUrl&&<p><a href={p.manualUrl} target="_blank" rel="noopener noreferrer">Download the manual</a></p>}{p.videoUrl&&<p><a href={p.videoUrl} target="_blank" rel="noopener noreferrer">Watch the video</a></p>}
     <p className="pdp-more">See more: {L.kg&&<><Link href={'/capacity/'+capSlug(L.kg)+'/'}>{kgLabel(L.kg)} scales</Link>{' · '}</>}{p.category&&<><Link href={'/product-category/'+p.category.slug+'/'}>all {p.category.name.toLowerCase()}</Link>{' · '}</>}<Link href="/price-list/">price list</Link></p>

@@ -200,3 +200,5 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .shop-card-actions .shop-btn{white-space:nowrap;padding-inline:10px}.ws-inds>*{min-width:0}.ws-inds a{overflow-wrap:anywhere}
 /* Banner photo: the whole scale shows, nothing cut at the top or bottom */
 .ws-slide-art img,.ws-slide-art img:only-of-type{object-fit:contain;object-position:50% 50%}.ws-slide:hover .ws-slide-art img{transform:none}
+/* Product page headings: clear step down from section to topic */
+.pdp-details>h2{font-size:clamp(23px,2.4vw,28px);font-weight:800;line-height:1.25;margin-top:22px;padding-top:22px;border-top:1px solid var(--line)}.pdp-details>h2:first-child{margin-top:0;padding-top:0;border-top:0}.pdp-details h3{font-size:19px;color:#00595d;margin-top:8px}
