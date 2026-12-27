@@ -9,6 +9,7 @@ const config:NextConfig={...(process.env.MAGIES_CONTAINER_BUILD==='1'?{output:'s
   // Private areas are never indexed (they also need a login).
   {source:'/admin',headers:[noindex]},{source:'/admin/:path*',headers:[noindex]},{source:'/account/:path*',headers:[noindex]},{source:'/wishlist',headers:[noindex]},{source:'/compare',headers:[noindex]},{source:'/maintenance/:path*',headers:[noindex]},{source:'/checkout/:path*',headers:[noindex]},
   {source:'/brand/:file*',headers:[{key:'Cache-Control',value:'public, max-age=2592000, stale-while-revalidate=86400'}]},
+  {source:'/:file(favicon.*|apple-touch-icon.png|site.webmanifest)',headers:[{key:'Cache-Control',value:'public, max-age=604800'}]},
   {source:'/guides/:file*',headers:[{key:'Cache-Control',value:'public, max-age=2592000, stale-while-revalidate=86400'}]},
   {source:'/catalogue/:file*',headers:[{key:'Cache-Control',value:'public, max-age=2592000, stale-while-revalidate=86400'}]}
 ]}};
