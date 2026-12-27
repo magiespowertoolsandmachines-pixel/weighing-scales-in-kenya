@@ -5,7 +5,7 @@ export async function StoreHeader(){
   const [cats,products]=await Promise.all([loadCategories(),loadProducts()]);const items=products.map(lite);
   const tree=categoryTree(cats).map(c=>{const rows=productsInCategory(products,cats,c.slug);return {...c,n:rows.length,image:rows.find(p=>p.image)?.image??null}}).filter(c=>c.n).sort((a,b)=>b.n-a.n);
   const caps=capacitiesOf(items);const inds=INDUSTRIES.filter(i=>forIndustry(items,i).length);const deals=products.some(p=>p.percent);const flat=tree.flatMap(c=>[[c.slug,c.name] as [string,string],...c.children.map(k=>[k.slug,k.name] as [string,string])]);
-  const links:[string,string][]=[['Brands','/brands/'],...(deals?[['Special Offers','/offers/'] as [string,string]]:[]),['Buying Guide','/knowledge-centre/'],['About Us','/about/'],['Contact Us','/contact/']];
+  const links:[string,string][]=[['Brands','/brands/'],...(deals?[['Special Offers','/offers/'] as [string,string]]:[]),['Price List','/price-list/'],['Buying Guide','/knowledge-centre/'],['About Us','/about/'],['Contact Us','/contact/']];
   return <header className="ws-header">
     <div className="ws-top"><div className="store-wrap"><span><StoreIcon name="truck" size={16}/>Free delivery in Nairobi CBD, G4S to every county</span><nav aria-label="Quick contacts"><a href={storeContact.phoneHref}><StoreIcon name="call" size={15}/>{storeContact.phone}</a><a href={whatsappLink()} target="_blank" rel="noopener noreferrer"><StoreIcon name="chat" size={15}/>WhatsApp</a><Link href="/track-order/">Track order</Link></nav></div></div>
     <div className="ws-sticky"><div className="store-wrap ws-main">
