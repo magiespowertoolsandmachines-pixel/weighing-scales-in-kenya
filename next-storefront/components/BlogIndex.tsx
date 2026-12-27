@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from './HoverLink';
 import Image from 'next/image';
 import {loadDirectory,routeFor,type Page} from '../lib/content.mjs';
 import {Crumbs} from './Crumbs';import {Pagination} from './Pagination';
@@ -52,7 +52,7 @@ export async function BlogIndex({page,intro}:{page:number;intro?:string}){
         <div className="blog-card-body"><h3><Link href={routeFor(x)!}>{x.title}</Link></h3><p className="blog-excerpt">{excerpt(x)}</p><Meta p={x}/>
           <Link className="blog-readmore" href={routeFor(x)!} aria-label={'Read '+x.title}>Read more <span aria-hidden="true">→</span></Link></div>
       </article>)}</div></section>}
-      <Pagination base="/blog/" page={p} pages={pages}/>
+      <Pagination base="/blog/" page={p} pages={pages} total={posts.length} per={BLOG_PER_PAGE} noun="guides"/>
     </>}
     <aside className="blog-cta"><div><h2>Need help choosing a scale?</h2><p>Tell us what you weigh and your budget. We reply on WhatsApp with a scale and price.</p></div>
       <div className="blog-cta-actions"><a className="blog-btn blog-btn-wa" href={'https://wa.me/254728901605?text='+encodeURIComponent('Hello Weighing Scales Kenya, I need help choosing a scale.')} target="_blank" rel="noopener noreferrer"><StoreIcon name="chat" size={20}/>Ask on WhatsApp</a><Link className="blog-btn blog-btn-ghost" href="/categories/">Browse categories</Link></div></aside>

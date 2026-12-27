@@ -4,4 +4,6 @@ export function brandedPhoto(src:string|null|undefined):string|null|undefined;
 export function originalPhoto(segments:string[]):string|null;
 export const CARD_VERSION:string;
 export function originalCard(segments:string[]):string|null;
+export function cardWidth(segments:string[]):number;
+export function cardSet(src:string):{src:string;srcSet:string};
 export function cardPhoto(src:string):string;

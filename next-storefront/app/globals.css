@@ -1,5 +1,5 @@
 @import "tailwindcss";
-@theme {--color-magies-teal:#008489;--color-magies-red:#D4281C;--color-magies-ink:#12353a;--font-sans:Urbanist,ui-sans-serif,system-ui,sans-serif;}
+@theme {--color-magies-teal:#008489;--color-magies-red:#D4281C;--color-magies-ink:#12353a;--font-sans:var(--font-urbanist),ui-sans-serif,system-ui,sans-serif;}
 :root {color-scheme:light;scroll-behavior:smooth;} @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto;}} body{background:#f5f8f8;color:#12353a;} a:focus-visible,button:focus-visible{outline:3px solid #D4281C;outline-offset:4px;} @media(width<0px){:root{color-scheme:dark;}body{background:#101d20;color:#eef5f5;}}
 
 @theme inline {--color-primary:#00595d;--color-primaryemphasis:#004b4e;--color-secondary:#D4281C;--color-card:var(--surface);--color-card-foreground:var(--ink);--color-ld:var(--ink);--color-muted-foreground:var(--muted-ink);--color-ring:#008489;--color-error:#D4281C;--color-border:var(--stroke);--color-background:var(--surface);}

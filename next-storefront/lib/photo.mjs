@@ -23,5 +23,12 @@ export function originalPhoto(segments){
 const CARD=new Set(['acs-40-pole','acs-flat','analogue-kitchen-scale','constant-14192-682c','constant-14192-683c','constant-40kg-flat','constant-pocket-scales','constant-pole-scale','crane-300kg-black-close','crane-300kg-black','crane-500kg','crane-ocs-m','dt-580','dt-610','floor-scale-1-tonne','fuzion-bx200','hannson-dial-scale','kinlee-dt01','mini-crane-200kg-close','platform-300kg-guard','platform-300kg','platform-600kg','portable-hanging-scale-50kg-box','portable-hanging-scale-50kg','price-scale-banana','price-scale-tomato','sf-400-kitchen-scale','wireless-platform']);
 // Stored photos under scales/ get the same treatment on the fly: /photos/card-v1/… trims the white border (app/photos).
 export const CARD_VERSION='card-v1';
-export function originalCard(segments){const [version,...rest]=Array.isArray(segments)?segments:[];const joined=rest.join('/');if(version!==CARD_VERSION||!joined.startsWith('scales/')||!joined.endsWith('.webp'))return null;const path=joined.slice(0,-5);return SAFE.test(path)&&!path.includes('//')?HOST+BUCKET+path:null}
+/** Path after /photos/ for a trimmed copy: card-v1/[240|480|640/]scales/name.jpg.webp */
+export function cardWidth(segments){return Array.isArray(segments)&&/^(240|480|640)$/.test(segments[1]||'')?Number(segments[1]):900}
+export function originalCard(segments){const [version,...all]=Array.isArray(segments)?segments:[];const rest=/^(240|480|640)$/.test(all[0]||'')?all.slice(1):all;const joined=rest.join('/');if(version!==CARD_VERSION||!joined.startsWith('scales/')||!joined.endsWith('.webp'))return null;const path=joined.slice(0,-5);return SAFE.test(path)&&!path.includes('//')?HOST+BUCKET+path:null}
 export function cardPhoto(src){const own=HOST+BUCKET+'scales/';if(typeof src==='string'&&src.startsWith(own)&&SAFE.test(src.slice((HOST+BUCKET).length)))return '/photos/'+CARD_VERSION+'/'+src.slice((HOST+BUCKET).length)+'.webp';const m=/^\/catalogue\/([a-z0-9-]+)\.webp$/.exec(String(src??''));return m&&CARD.has(m[1])?'/catalogue/card/'+m[1]+'.webp':brandedPhoto(src)}
+
+/** Address and ready-made widths of a card photo. srcSet is empty for photos that still need the image optimiser. */
+export function cardSet(src){const u=cardPhoto(src);const s=/^\/catalogue\/card\/([a-z0-9-]+\.webp)$/.exec(String(u));const d=String(u).startsWith('/photos/'+CARD_VERSION+'/')?String(u).slice(('/photos/'+CARD_VERSION+'/').length):null;
+  const at=w=>s?'/catalogue/card/'+(w<900?w+'/':'')+s[1]:'/photos/'+CARD_VERSION+'/'+(w<900?w+'/':'')+d;
+  return s||d?{src:at(480),srcSet:[240,480,640,900].map(w=>at(w)+' '+w+'w').join(', ')}:{src:u,srcSet:''}}

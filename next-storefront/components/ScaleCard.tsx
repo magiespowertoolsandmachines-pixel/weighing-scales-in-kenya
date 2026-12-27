@@ -1,6 +1,6 @@
 'use client';
-import {useState} from 'react';import Link from 'next/link';import Image from 'next/image';
-import type {Lite} from '../lib/scales';import {priceLabel,productWhatsappLink} from '../lib/contact.mjs';import {cardPhoto} from '../lib/photo.mjs';
+import {useState} from 'react';import Link from './HoverLink';import {Photo} from './Photo';
+import type {Lite} from '../lib/scales';import {priceLabel,productWhatsappLink} from '../lib/contact.mjs';
 import {toggleList,useList} from '../lib/lists';import {StoreIcon} from './StoreIcon';import {AddToCart,BuyNow} from './Cart';
 export const cartItem=(p:Lite)=>({slug:p.slug,name:p.name,price:p.now,image:p.image});
 export function WishButton({slug,name,full=false}:{slug:string;name:string;full?:boolean}){const on=useList('wish').includes(slug);return <button type="button" className={(full?'ws-link-btn':'ws-round')+(on?' is-on':'')} aria-pressed={on} aria-label={(on?'Remove ':'Save ')+name+(on?' from wishlist':' to wishlist')} onClick={()=>toggleList('wish',slug)}><StoreIcon name="heart" size={19}/>{full&&(on?'Saved':'Save')}</button>}
@@ -11,7 +11,7 @@ export function ScaleCard({p,eager=false}:{p:Lite;eager?:boolean}){
   return <article className="shop-card ws-mcard">
     <div className="shop-card-frame"><Link href={href} className="shop-card-media" aria-label={'View '+p.name}>
       {p.best?<span className="shop-ribbon">Bestseller</span>:p.isNew?<span className="shop-ribbon is-new">New</span>:null}{p.percent?<span className="shop-badge">−{p.percent}%</span>:null}
-      {p.image?<Image src={cardPhoto(p.image)} alt={p.alt} fill sizes="(max-width: 640px) 48vw, (max-width: 900px) 32vw, 320px" loading={eager?'eager':'lazy'} className="shop-card-photo"/>:<span className="shop-card-noimage"><StoreIcon name="scale" size={40}/>Photo coming soon</span>}</Link>
+      {p.image?<Photo src={p.image} alt={p.alt} sizes="(max-width: 640px) 48vw, (max-width: 900px) 32vw, 320px" eager={eager} className="shop-card-photo"/>:<span className="shop-card-noimage"><StoreIcon name="scale" size={40}/>Photo coming soon</span>}</Link>
       <div className="ws-mcard-tools"><WishButton slug={p.slug} name={p.name}/><CompareButton slug={p.slug} name={p.name}/><button type="button" className="ws-round ws-quick" aria-label={'Quick view of '+p.name} onClick={()=>window.dispatchEvent(new CustomEvent('wsk-quick',{detail:p}))}><StoreIcon name="view" size={19}/></button></div></div>
     <div className="shop-card-body">
       <span className="shop-card-cat">{p.cat||p.brand}</span>

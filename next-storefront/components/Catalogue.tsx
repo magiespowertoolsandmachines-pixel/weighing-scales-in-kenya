@@ -1,32 +1,34 @@
 'use client';
 // Product list with filters. The first page is in the HTML for Google; filters live in the address fragment (#),
 // so filter combinations never create extra pages for search engines to crawl.
-import {useEffect,useMemo,useState} from 'react';
-import type {Lite} from '../lib/scales';import {kgLabel} from '../lib/scales';import {ScaleCard} from './ScaleCard';import {StoreIcon} from './StoreIcon';
-type F={cat:string[];brand:string[];cap:string[];tech:string[];power:string[];feat:string[];min:string;max:string;sort:string;view:string};
-const blank:F={cat:[],brand:[],cap:[],tech:[],power:[],feat:[],min:'',max:'',sort:'',view:''};
+import {useEffect,useMemo,useRef,useState} from 'react';
+import type {Lite} from '../lib/scales';import {kgLabel} from '../lib/scales';import {ScaleCard} from './ScaleCard';import {Pager} from './Pager';import {StoreIcon} from './StoreIcon';
+type F={cat:string[];brand:string[];cap:string[];tech:string[];power:string[];feat:string[];min:string;max:string;sort:string;view:string;page:string};
+const blank:F={cat:[],brand:[],cap:[],tech:[],power:[],feat:[],min:'',max:'',sort:'',view:'',page:''};
 const BANDS:[string,string,(k:number)=>boolean][]=[['0-1','Up to 1kg',k=>k<=1],['1-20','Over 1kg to 20kg',k=>k>1&&k<=20],['20-50','Over 20kg to 50kg',k=>k>20&&k<=50],['50-200','Over 50kg to 200kg',k=>k>50&&k<=200],['200-600','Over 200kg to 600kg',k=>k>200&&k<=600],['600+','Over 600kg',k=>k>600]];
 const FEATS:[string,string,(p:Lite)=>boolean][]=[['computing','Price computing',p=>p.computing],['wireless','Wireless display',p=>p.wireless],['tare','Tare function',p=>p.tare],['stock','In stock',p=>p.inStock],['sale','On offer',p=>!!p.percent]];
 const SORT:[string,string][]=[['','Recommended'],['new','Newest arrivals'],['low','Price: low to high'],['high','Price: high to low'],['cap-low','Capacity: small to large'],['cap-high','Capacity: large to small'],['off','Biggest discount']];
 const lists=['cat','brand','cap','tech','power','feat'] as const;
-function parse(hash:string):F{const q=new URLSearchParams(hash.replace(/^#/,''));const f:F={...blank};for(const k of lists)f[k]=(q.get(k)||'').split(',').filter(Boolean).slice(0,20);f.min=(q.get('min')||'').replace(/\D/g,'').slice(0,7);f.max=(q.get('max')||'').replace(/\D/g,'').slice(0,7);f.sort=SORT.some(s=>s[0]===q.get('sort'))?q.get('sort')||'':'';f.view=q.get('view')==='list'?'list':'';return f}
-function text(f:F){const q=new URLSearchParams();for(const k of lists)if(f[k].length)q.set(k,f[k].join(','));for(const k of ['min','max','sort','view'] as const)if(f[k])q.set(k,f[k]);return q.toString().replace(/%2C/g,',')}
-export function Catalogue({products,from=0,size=24,hideCat=false,pager}:{products:Lite[];from?:number;size?:number;hideCat?:boolean;pager?:React.ReactNode}){
-  const [f,setF]=useState<F>(blank);const [open,setOpen]=useState(false);const [more,setMore]=useState(24);
+function parse(hash:string):F{const q=new URLSearchParams(hash.replace(/^#/,''));const f:F={...blank};for(const k of lists)f[k]=(q.get(k)||'').split(',').filter(Boolean).slice(0,20);f.min=(q.get('min')||'').replace(/\D/g,'').slice(0,7);f.max=(q.get('max')||'').replace(/\D/g,'').slice(0,7);f.sort=SORT.some(s=>s[0]===q.get('sort'))?q.get('sort')||'':'';f.view=q.get('view')==='list'?'list':'';f.page=(q.get('page')||'').replace(/\D/g,'').slice(0,3);return f}
+function text(f:F){const q=new URLSearchParams();for(const k of lists)if(f[k].length)q.set(k,f[k].join(','));for(const k of ['min','max','sort','view','page'] as const)if(f[k])q.set(k,f[k]);return q.toString().replace(/%2C/g,',')}
+export function Catalogue({products,from=0,size=12,hideCat=false,pager}:{products:Lite[];from?:number;size?:number;hideCat?:boolean;pager?:React.ReactNode}){
+  const [f,setF]=useState<F>(blank);const [open,setOpen]=useState(false);const top=useRef<HTMLDivElement>(null);
   useEffect(()=>{const on=()=>setF(parse(location.hash));on();window.addEventListener('hashchange',on);return()=>window.removeEventListener('hashchange',on)},[]);
-  const set=(n:Partial<F>)=>{const v={...f,...n};setF(v);setMore(24);const h=text(v);history.replaceState(history.state,'',location.pathname+location.search+(h?'#'+h:''))};
+  const set=(n:Partial<F>)=>{const v={...f,page:'',...n};setF(v);const h=text(v);history.replaceState(history.state,'',location.pathname+location.search+(h?'#'+h:''))};
   const flip=(k:typeof lists[number],v:string)=>set({[k]:f[k].includes(v)?f[k].filter(x=>x!==v):[...f[k],v]});
   const test=(p:Lite,skip?:string)=>(skip==='cat'||!f.cat.length||f.cat.includes(p.catSlug))&&(skip==='brand'||!f.brand.length||f.brand.includes(p.brand))&&(skip==='cap'||!f.cap.length||(p.kg!=null&&f.cap.some(c=>BANDS.find(b=>b[0]===c)?.[2](p.kg!))))&&(skip==='tech'||!f.tech.length||f.tech.includes(p.tech))&&(skip==='power'||!f.power.length||f.power.includes(p.powerKind))&&f.feat.every(x=>FEATS.find(y=>y[0]===x)?.[2](p)??true)&&(!f.min||(p.now>0&&p.now>=Number(f.min)))&&(!f.max||(p.now>0&&p.now<=Number(f.max)));
   const active=lists.reduce((n,k)=>n+f[k].length,0)+(f.min?1:0)+(f.max?1:0);const custom=active>0||!!f.sort;
   const rows=useMemo(()=>{const r=products.filter(p=>test(p));const price=(p:Lite,none:number)=>p.now>0?p.now:none;
     if(f.sort==='low')r.sort((a,b)=>price(a,1e12)-price(b,1e12));if(f.sort==='high')r.sort((a,b)=>price(b,0)-price(a,0));if(f.sort==='new')r.sort((a,b)=>Number(b.isNew)-Number(a.isNew)||b.created.localeCompare(a.created));if(f.sort==='cap-low')r.sort((a,b)=>(a.kg??1e9)-(b.kg??1e9));if(f.sort==='cap-high')r.sort((a,b)=>(b.kg??0)-(a.kg??0));if(f.sort==='off')r.sort((a,b)=>(b.percent??0)-(a.percent??0));return r},[products,f]);// eslint-disable-line react-hooks/exhaustive-deps
-  const shown=custom?rows.slice(0,more):products.slice(from,from+size);
+  // Lists with their own page addresses use those until a filter or sort is on; everything else is paged here.
+  const local=custom||!pager;const pages=Math.max(1,Math.ceil(rows.length/size)),at=Math.min(pages,Math.max(1,Number(f.page)||1));const go=(n:number)=>{set({page:n>1?String(n):''});top.current?.scrollIntoView({block:'start',behavior:'smooth'})};
+  const shown=local?rows.slice((at-1)*size,at*size):products.slice(from,from+size);
   const options=(k:'cat'|'brand'|'tech'|'power',get:(p:Lite)=>string,label=(v:string,p:Lite)=>v)=>{const m=new Map<string,{label:string;n:number}>();for(const p of products){const v=get(p);if(!v)continue;const e=m.get(v)??{label:label(v,p),n:0};if(test(p,k))e.n++;m.set(v,e)}return [...m.entries()].sort((a,b)=>a[1].label.localeCompare(b[1].label))};
   const group=(k:typeof lists[number],title:string,opts:[string,{label:string;n:number}][])=>opts.length<2&&!f[k].length?null:<fieldset><legend>{title}</legend>{opts.map(([v,o])=><label key={v} className={o.n?'':'is-zero'}><input type="checkbox" checked={f[k].includes(v)} onChange={()=>flip(k,v)}/><span>{o.label}</span><small>{o.n}</small></label>)}</fieldset>;
   const caps=BANDS.filter(b=>products.some(p=>p.kg!=null&&b[2](p.kg))).map(b=>[b[0],{label:b[1],n:products.filter(p=>test(p,'cap')&&p.kg!=null&&b[2](p.kg)).length}] as [string,{label:string;n:number}]);
   const feats=FEATS.filter(x=>products.some(x[2])&&products.some(p=>!x[2](p))).map(x=>[x[0],{label:x[1],n:products.filter(p=>test(p)&&x[2](p)).length}] as [string,{label:string;n:number}]);
   const names:Record<string,string>=Object.fromEntries([...products.map(p=>[p.catSlug,p.cat]),...BANDS.map(b=>[b[0],b[1]]),...FEATS.map(x=>[x[0],x[1]])]);
-  return <div className="ws-cat">
+  return <div className="ws-cat pgr-top" ref={top}>
     <div className="ws-bar"><button type="button" className="ws-filter-btn" onClick={()=>setOpen(o=>!o)} aria-expanded={open}><StoreIcon name="filter" size={18}/>Filters{active?<em>{active}</em>:null}</button>
       <p aria-live="polite">{custom?<><strong>{rows.length}</strong> of {products.length} scales</>:<><strong>{products.length}</strong> scale{products.length===1?'':'s'}</>}</p>
       <label className="ws-sort"><span>Sort by</span><select value={f.sort} onChange={e=>set({sort:e.target.value})}>{SORT.filter(s=>s[0]!=='off'||products.some(p=>p.percent)).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
@@ -38,5 +40,5 @@ export function Catalogue({products,from=0,size=24,hideCat=false,pager}:{product
       {!hideCat&&group('cat','Type of scale',options('cat',p=>p.catSlug,(_v,p)=>p.cat))}
       {group('feat','Features',feats)}{group('brand','Brand',options('brand',p=>p.brand))}{group('tech','Digital or mechanical',options('tech',p=>p.tech))}{group('power','Power',options('power',p=>p.powerKind))}
       <button type="button" className="ws-btn ws-apply" onClick={()=>setOpen(false)}>Show {custom?rows.length:products.length} scales</button></aside>
-      <div>{shown.length?<div className={'ws-grid'+(f.view==='list'?' is-list':'')}>{shown.map((p,i)=><ScaleCard key={p.slug} p={p} eager={i<4}/>)}</div>:<div className="ws-empty"><StoreIcon name="scale" size={44}/><h2>No scale matches all of these filters</h2><p>Remove one filter, or tell us what you weigh and we will look for one.</p><button type="button" className="ws-btn" onClick={()=>set({...blank})}>Clear all filters</button></div>}
-        {custom?rows.length>more&&<button type="button" className="ws-btn is-line ws-more" onClick={()=>setMore(m=>m+24)}>Show more scales</button>:pager}</div></div></div>}
+      <div>{shown.length?<div className={'ws-grid'+(f.view==='list'?' is-list':'')}>{shown.map((p,i)=><ScaleCard key={p.slug} p={p} eager={i<2}/>)}</div>:<div className="ws-empty"><StoreIcon name="scale" size={44}/><h2>No scale matches all of these filters</h2><p>Remove one filter, or tell us what you weigh and we will look for one.</p><button type="button" className="ws-btn" onClick={()=>set({...blank})}>Clear all filters</button></div>}
+        {local?<Pager page={at} pages={pages} total={rows.length} per={size} onGo={go}/>:pager}</div></div></div>}

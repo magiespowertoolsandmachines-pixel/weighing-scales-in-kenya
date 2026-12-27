@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
-import Link from 'next/link';
+import Link from './HoverLink';
 import {StoreIcon} from './StoreIcon';
 import {projectUrl,projectPublishableKey} from '../lib/browser-config.mjs';
 // Sellzy-style account widget. Signed out: Login / Register / Forgot / Set Password.
