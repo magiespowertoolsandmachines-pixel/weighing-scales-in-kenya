@@ -1,4 +1,4 @@
-import {cache} from 'react';import Link from '../../../components/HoverLink';import type {Metadata} from 'next';import {canonicalMetadata,loadRoute,loadDirectory,routeFor} from '../../../lib/content.mjs';import {ContentArticle} from '../../../components/ContentArticle';import {ContactFloat} from '../../../components/ContactFloat';import {loadLinkTargets} from '../../../lib/linking.mjs';
+import {guidePicks} from '../../../lib/top-picks.mjs';import {cache} from 'react';import Link from '../../../components/HoverLink';import type {Metadata} from 'next';import {canonicalMetadata,loadRoute,loadDirectory,routeFor} from '../../../lib/content.mjs';import {ContentArticle} from '../../../components/ContentArticle';import {ContactFloat} from '../../../components/ContactFloat';import {loadLinkTargets} from '../../../lib/linking.mjs';
 import {abs,clip,robotsFor} from '../../../lib/seo.mjs';import {brandedPhoto} from '../../../lib/photo.mjs';import {guideCover} from '../../../lib/guides.mjs';import Image from 'next/image';import {redirectOr404} from '../../../lib/redirects';import {categoryTree,loadCategories,loadProducts,productsInCategory} from '../../../lib/store.mjs';import {ScaleGrid} from '../../../components/ScaleCard';import {lite} from '../../../lib/scales';
 export const revalidate=60;export async function generateStaticParams(){return []}
 const getPage=cache((slug:string,entry:string)=>loadRoute([slug,entry]));
@@ -9,7 +9,7 @@ const words=(t:string)=>t.toLowerCase().replace(/[^a-z0-9 ]+/g,' ');
 export default async function ResourcePage({params}:Props){const {slug,entry}=await params;const page=await getPage(slug,entry);if(!page)return redirectOr404('/'+slug+'/'+entry+'/');
   const [categories,products,links]=await Promise.all([loadCategories(),loadProducts(),loadLinkTargets()]);const text=' '+words([page.title,page.title,page.summary,page.body].join(' '))+' ';
   const scored=categoryTree(categories).flatMap(c=>[c,...c.children]).map(c=>{const name=words(c.name).trim();const stem=name.replace(/s$/,'');const n=text.split(' '+stem).length-1;return {c,n}}).filter(x=>x.n>0&&productsInCategory(products,categories,x.c.slug).length).sort((a,b)=>b.n-a.n).slice(0,4);
-  const picks=scored.flatMap(x=>productsInCategory(products,categories,x.c.slug).filter(p=>p.image).slice(0,2)).slice(0,4);
+  const picks=guidePicks(scored.map(x=>productsInCategory(products,categories,x.c.slug)),4);
   const isBlog=['blog','article'].includes(String(page.content_type??''));
   const posts=isBlog?await loadDirectory('blog').catch(()=>[]):[];
   const tokens=new Set(words(page.title+' '+(page.summary??'')).split(/\s+/).filter(t=>t.length>3));
